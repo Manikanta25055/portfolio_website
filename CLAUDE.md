@@ -5,49 +5,95 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Commands
 
 ```bash
-npm start        # Start development server
-npm run build    # Production build (output: /build)
+npm start                                   # Development server
+npm run build                               # Production build (output: /build)
+CI=true npx react-scripts test --watchAll=false   # Jest + React DOM test suite, single run
 ```
 
-No test suite is configured.
+Tests live in `src/components/EngineeringJournal.test.js`. They check things like the number of project illustrations, the practice-area labels, the certification filter and the LinkedIn URL. Update them when you change the matching data.
+
+`.github/workflows/test.yml` calls Playwright, but the repo has no Playwright config or tests and the workflow has never run. Don't rely on it.
 
 ## Architecture
 
-Single-page React portfolio with scroll-based section navigation. No router, no Redux - pure hooks and refs.
+A single-page React 18 portfolio (Create React App, `react-scripts` 5). There is no router, no state library and no animation library. The only dependencies are `react` and `react-dom`.
 
-**Entry point:** `src/App.js` orchestrates a 2.8s loading screen, then renders all sections.
+- `src/index.js` → `src/App.js` → `src/components/EngineeringJournal.js`. App only renders `<EngineeringJournal />`. There is no loading screen.
+- **`src/data/portfolio.js` holds all the content.** Edit it to change any text, numbers or links. Exports:
+  - `PERSONAL`: name, contact details, `summary` and `summaryNote` (the hero paragraphs)
+  - `UPCOMING_ROLE`: role, company, `start`, `duration`, label
+  - `HERO_FOCUS`: phrases cycled in the hero's "Building …" pill
+  - `HERO_DOMAINS`: area chips under the hero text
+  - `STATS`: the four-figure stat strip
+  - `EDUCATION`, `EXPERIENCE`, `PROJECTS`, `SKILL_GROUPS`, `RESEARCH`, `CERTIFICATIONS`
+- **`EngineeringJournal.js`** contains every section component plus small hooks:
+  - `useActiveSection`: IntersectionObserver that drives nav highlighting
+  - `useReveal`: adds `.is-visible` to `[data-reveal]` elements
+  - `useScrollProgress`, `useHeaderVisibility`: the header hides while scrolling down
+  - `useScrollCue`
+  - `useRotatingIndex`: the hero pill rotation; it stops under reduced motion
+- **`ProjectDiagrams.js`** draws an SVG schematic (400×200 viewBox) for each project:
+  - Diagrams are built from the `Box`, `Arrow` and `WindowChrome` primitives and `dg-*` CSS classes.
+  - The `DIAGRAMS` map is keyed by project `id`. A project with no entry renders no figure.
 
-**Section order (in DOM):** Hero -> DualDegree -> WorkTimeline -> Projects -> Coursework -> Contact
+**Section order (DOM and nav):** Home (Hero + upcoming-role card + PracticeMap + stat strip) → Experience → Projects → Skills → Education → Research → Contact.
 
-**Styling:** All CSS lives in `src/App.css` (~2,800 lines). No CSS modules or styled-components. Component-specific styles are grouped in clearly labeled sections within that file.
+### Projects
 
-## Key Components
+- Each item in `PROJECTS` has these fields:
+  - `id`, `title`, `subtitle`, `period`, `badge`, `overview`, `link` (or `null`)
+  - `highlights[]`, `stack[]`
+  - `metrics[]`: exactly 4 `{ value, label }` pairs
+  - optional `patent: { number, status }`, which renders a `PatentNote` on the card and in the modal
+- Cards open a `ProjectModal` with a figure, metrics, highlights, stack and a repo link.
+- The newest project goes **first** in the array. On screens wider than 840px the first card spans the full row (figure left, text right).
+- When you add a project, also do these:
+  - add a diagram to `DIAGRAMS`
+  - update the Projects intro count ("Seven current projects…") in `EngineeringJournal.js`
+  - update the `Featured systems` value in `STATS`
+  - update the illustration count in the test
 
-**Navigation.js** - The most complex component. A draggable/tappable pill that slides between nav items. Uses refs extensively (`isDraggingRef`, `pillLeftRef`, `dragStartX`, etc.) to avoid stale closures in gesture handlers. Tap vs. drag is distinguished by an 8px movement threshold (`dragDistanceRef`). Scroll position syncs the pill via a throttled scroll listener using a `ticking` flag.
+### Legacy, unused code
 
-**Projects.js** - Project grid with modal. Project data is defined as a static array of objects within the file. Each project has: `id, title, subtitle, achievement, description, tech[], githubLink, problemStatement, solution, keyFeatures[], achievements[], timeline`.
+These files come from an earlier game-style version of the site. Nothing reachable from `App.js` imports them:
+- `src/components/` `GameCanvas`, `GameMenu`, `HUD`, `NPC`, `Player`, `TileMap`, `TitleScreen`, `TouchControls`, `DialogBox`, `LoadingScreen`
+- `src/components/panels/*`
+- `src/game/*`
+- `src/hooks/useGameInput.js`
 
-**App.js** - Loading screen uses `setInterval` at 30ms for terminal typing effect. Phase transitions fire at 600ms intervals via `setTimeout`. After 2.8s, sets `isLoaded = true` which unmounts the loader and mounts the main content.
+Don't edit them to change the live site.
 
-## Animation Patterns
+## Styling
 
-- Framer Motion `motion.div` with `variants` for staggered entrance animations
-- Standard easing curve across components: `[0.6, 0.05, 0.01, 0.9]`
-- `AnimatePresence` wraps modals and the loading screen for exit transitions
-- Performance-sensitive animations (nav pill, scroll sync) use `requestAnimationFrame`, not Framer Motion
-
-## Deployment
-
-Deployed on Vercel. `vercel.json` is present in the root.
-
-## Color Scheme
-
-Primary accent: `#E27F5A` (orange). Used consistently for highlights, active states, and CTA elements.
+- All CSS is in `src/App.css` (~2,200 lines), in labelled blocks: Navigation, Shared, Hero, Experience, Projects, Diagram primitives, Featured project, Patent note, Project modal, Skills, Education, Research, Contact. Responsive rules and accessibility media queries are at the end.
+- Design tokens are CSS variables at the top of the file:
+  - Paper background: `--paper` `#f4efe6`. Ink: `--ink` `#151515`, with `--muted` and `--subtle`. Lines: `--line`.
+  - **Accent `--red` `#b62f21`**, used for highlights, badges, active states and the hero's emphasised words.
+  - Fonts: `--sans` (Space Grotesk) and `--serif` (Fraunces).
+  - Easing: `--ease-out` `cubic-bezier(0.22, 1, 0.36, 1)`.
+- Use the variables, not hard-coded colours. For translucent accents, use `rgba(182, 47, 33, α)`.
+- Animations are plain CSS keyframes and transitions, with no JS animation library:
+  - scroll reveal via `[data-reveal]` / `.is-visible`
+  - hero line-rise, accent sheen and rotating word
+  - diagram dash/pulse
+  - modal-in
+- Every animation must be disabled in the `@media (prefers-reduced-motion: reduce)` block. `prefers-contrast` and `prefers-reduced-transparency` are handled there too.
 
 ## Design theme
 
 i want you to design each and every button, page, box,  and everything to modern, apple ui style, minimalistic, theme. (glass theme, faded) so that
 with the same color theme everything looks modern.
+
+In practice:
+- Glass surfaces use a translucent paper fill (`rgba(255, 252, 246, 0.5–0.6)`), a light white border, `backdrop-filter: blur(12–14px) saturate(140–150%)`, a soft inset highlight and a faint drop shadow.
+- Pills use `border-radius: 999px`.
+
+## Deployment
+
+- Deployed on Vercel (`vercel.json`: security headers, SPA rewrite, résumé redirects).
+- Every PR gets a Vercel preview deployment. Merges to `main` deploy to production at veeramanikanta.in.
+- Static files are in `public/`: résumé PDF, `logos/`, `sitemap.xml`, `robots.txt`. Reference them through the `asset()` helper (`process.env.PUBLIC_URL`).
+- Page title and social meta tags are in `public/index.html`. Keep them in step with the role and headline.
 
 ## Workflow Rules
 

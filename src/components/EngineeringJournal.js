@@ -11,6 +11,8 @@ import {
   SKILL_GROUPS,
   STATS,
   UPCOMING_ROLE,
+  HERO_FOCUS,
+  HERO_DOMAINS,
 } from '../data/portfolio';
 
 const NAV_ITEMS = [
@@ -261,17 +263,47 @@ function useScrollCue() {
   return visible;
 }
 
+function useRotatingIndex(length, interval = 2800) {
+  const [index, setIndex] = useState(0);
+
+  useEffect(() => {
+    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce || length < 2) return undefined;
+    const timer = window.setInterval(() => setIndex((current) => (current + 1) % length), interval);
+    return () => window.clearInterval(timer);
+  }, [length, interval]);
+
+  return index;
+}
+
 function Hero() {
   const [logoFailed, setLogoFailed] = useState(false);
   const showScrollCue = useScrollCue();
+  const focusIndex = useRotatingIndex(HERO_FOCUS.length);
 
   return (
     <section id="home" className="hero-section">
       <div className="hero-copy" data-reveal>
         <div className="availability"><span /> Hyderabad, India</div>
         <p className="hero-kicker">{PERSONAL.name}</p>
-        <h1>From instruction set<br />to <em>working system.</em></h1>
+        <h1 className="hero-title" aria-label="Engineering across the stack, proven by measurement.">
+          <span className="hero-line" aria-hidden="true"><span>Engineering across</span></span>
+          <span className="hero-line" aria-hidden="true"><span>the stack,</span></span>
+          <span className="hero-line" aria-hidden="true"><span><em>proven by measurement.</em></span></span>
+        </h1>
+        <p className="hero-rotator">
+          <span className="hero-rotator-label">Building</span>
+          <span className="hero-rotator-window" aria-live="off">
+            <span key={focusIndex} className="hero-rotator-word">{HERO_FOCUS[focusIndex]}</span>
+          </span>
+        </p>
         <p className="hero-summary">{PERSONAL.summary}</p>
+        <p className="hero-summary hero-summary-note">{PERSONAL.summaryNote}</p>
+        <ul className="hero-domains" aria-label="Areas of work">
+          {HERO_DOMAINS.map((domain, index) => (
+            <li key={domain} style={{ '--i': index }}>{domain}</li>
+          ))}
+        </ul>
 
         <div className="hero-actions">
           <a className="button button-primary" href={`mailto:${PERSONAL.email}`}>Start a conversation <span aria-hidden="true">↗</span></a>

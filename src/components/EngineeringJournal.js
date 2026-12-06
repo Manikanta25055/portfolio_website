@@ -308,6 +308,11 @@ function Hero() {
         </div>
         <div className="upcoming-role">{UPCOMING_ROLE.role}</div>
         <div className="upcoming-company">@ {UPCOMING_ROLE.company}</div>
+        <div className="upcoming-dates">
+          <span>Starts {UPCOMING_ROLE.start}</span>
+          <span aria-hidden="true">·</span>
+          <span>{UPCOMING_ROLE.duration}</span>
+        </div>
         <p>Joining Goldman Sachs with systems thinking, data analysis, and disciplined process improvement.</p>
       </aside>
 
@@ -360,6 +365,21 @@ function Experience() {
         ))}
       </div>
     </section>
+  );
+}
+
+function PatentNote({ patent }) {
+  if (!patent) return null;
+  return (
+    <div className="patent-note">
+      <span className="patent-seal" aria-hidden="true">
+        <svg viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="10" r="6" /><path d="M8.5 14.8L7 21l5-2.6 5 2.6-1.5-6.2" /></svg>
+      </span>
+      <span className="patent-text">
+        <strong>Indian Patent Application</strong>
+        <span>{`No. ${patent.number} · ${patent.status}`}</span>
+      </span>
+    </div>
   );
 }
 
@@ -421,6 +441,7 @@ function ProjectModal({ project, figure, onClose }) {
           </header>
           <ProjectIllustration projectId={project.id} figure={figure} />
           <p className="modal-overview">{project.overview}</p>
+          <PatentNote patent={project.patent} />
 
           <div className="metric-grid modal-metrics">
             {project.metrics.map((metric) => (
@@ -469,6 +490,7 @@ function Projects() {
             <h3>{project.title}</h3>
             <p className="project-subtitle">{project.subtitle}</p>
             <p className="project-overview">{project.overview}</p>
+            <PatentNote patent={project.patent} />
             <div className="metric-grid">
               {project.metrics.map((metric) => (
                 <div key={metric.label}><strong>{metric.value}</strong><span>{metric.label}</span></div>

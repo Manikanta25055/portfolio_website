@@ -14,13 +14,15 @@ export const PERSONAL = {
 };
 
 export const UPCOMING_ROLE = {
-  role: 'Operations Analyst',
+  role: 'Corporate Treasury Operations',
   company: 'Goldman Sachs',
+  start: '4 Jan 2027',
+  duration: '22 weeks',
   label: 'Upcoming',
 };
 
 export const STATS = [
-  { value: '6', label: 'Featured systems' },
+  { value: '7', label: 'Featured systems' },
   { value: '2', label: 'Published patent applications' },
   { value: '126', label: 'Self-checking MAK8u tests' },
   { value: '1st', label: 'IITM Gadget Expo' },
@@ -166,6 +168,7 @@ export const PROJECTS = [
       { value: '5.8 W', label: 'system power' },
     ],
     stack: ['Raspberry Pi 5', 'Hailo-8L', 'YOLOv8s', 'Python'],
+    patent: { number: '202641090505', status: 'Published Sep 2026' },
     link: 'https://github.com/Manikanta25055/Garuda_26',
   },
   {
@@ -187,6 +190,7 @@ export const PROJECTS = [
       { value: 'IEEE', label: 'under review' },
     ],
     stack: ['Sensor Fusion', 'DSP', 'SwiftUI', 'MQTT', 'scikit-learn'],
+    patent: { number: '202541059846', status: 'Published Aug 2026' },
     link: 'https://github.com/Manikanta25055/bREADth',
   },
   {

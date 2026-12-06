@@ -10,19 +10,38 @@ export const PERSONAL = {
   linkedin: 'www.linkedin.com/in/veera-manikanta-gonugondla-349bb729a/',
   website: 'veeramanikanta.in',
   location: 'Hyderabad, India',
-  summary: 'I design digital hardware from the instruction set upward and get it running on a board. My current work is MAK8u, a dual-core microcontroller in SystemVerilog that closes post-route on an Artix-7 at 50 and 100 MHz, backed by 126 testbenches. I am also co-inventor on two Indian patent applications and was a Systems & Digital Engineering Intern at Boeing India.',
+  summary: 'I am an Electrical & Electronics engineer studying at MIT Manipal and, in parallel, IIT Madras, and I work across the whole stack: a dual-core microcontroller designed from its own ISA, edge-AI security and patient monitoring, EV energy control running on a microcontroller, and fleet-maintenance analytics built at Boeing India. Each result is checked against measurement before I claim it.',
+  summaryNote: 'Co-inventor on two published patent applications, first place at the IITM Gadget Expo, certified by Arm, MathWorks, Cisco, and Anthropic, and joining Goldman Sachs in Corporate Treasury Operations in January 2027.',
 };
 
 export const UPCOMING_ROLE = {
-  role: 'Operations Analyst',
+  role: 'Corporate Treasury Operations',
   company: 'Goldman Sachs',
+  start: '4 Jan 2027',
+  duration: '22 weeks',
   label: 'Upcoming',
 };
 
+export const HERO_FOCUS = [
+  'custom silicon, from ISA to RTL',
+  'edge AI that never leaves the device',
+  'EV energy control on a microcontroller',
+  'analytics that save engineering hours',
+  'treasury operations at Goldman Sachs',
+];
+
+export const HERO_DOMAINS = [
+  'RTL & computer architecture',
+  'Embedded systems & edge AI',
+  'Control & energy systems',
+  'Data, ML & analytics',
+  'Operations & finance',
+];
+
 export const STATS = [
-  { value: '6', label: 'Featured systems' },
+  { value: '7', label: 'Featured systems' },
   { value: '2', label: 'Published patent applications' },
-  { value: '126', label: 'Self-checking MAK8u tests' },
+  { value: '9', label: 'Certifications' },
   { value: '1st', label: 'IITM Gadget Expo' },
 ];
 
@@ -166,6 +185,7 @@ export const PROJECTS = [
       { value: '5.8 W', label: 'system power' },
     ],
     stack: ['Raspberry Pi 5', 'Hailo-8L', 'YOLOv8s', 'Python'],
+    patent: { number: '202641090505', status: 'Published Sep 2026' },
     link: 'https://github.com/Manikanta25055/Garuda_26',
   },
   {
@@ -187,6 +207,7 @@ export const PROJECTS = [
       { value: 'IEEE', label: 'under review' },
     ],
     stack: ['Sensor Fusion', 'DSP', 'SwiftUI', 'MQTT', 'scikit-learn'],
+    patent: { number: '202541059846', status: 'Published Aug 2026' },
     link: 'https://github.com/Manikanta25055/bREADth',
   },
   {

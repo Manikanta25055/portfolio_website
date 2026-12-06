@@ -454,7 +454,7 @@ function Projects() {
         number="02"
         eyebrow="Selected systems"
         title="Built, tested, and measured."
-        intro="Six current projects from the résumé and LinkedIn, with the performance figures and implementation details that matter."
+        intro="Seven current projects, newest first, from the résumé and LinkedIn, with the performance figures and implementation details that matter."
       />
 
       <div className="project-grid">

@@ -84,7 +84,7 @@ describe('EngineeringJournal interface enhancements', () => {
   test('gives every project a separate non-text illustration region', () => {
     const illustrations = container.querySelectorAll('.project-illustration[aria-hidden="true"]');
 
-    expect(illustrations).toHaveLength(6);
+    expect(illustrations).toHaveLength(7);
   });
 
   test('hides the header while scrolling down and restores it while scrolling up', () => {

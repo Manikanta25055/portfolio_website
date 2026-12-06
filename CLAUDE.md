@@ -12,7 +12,7 @@ CI=true npx react-scripts test --watchAll=false   # Jest + React DOM test suite,
 
 Tests live in `src/components/EngineeringJournal.test.js`. They check things like the number of project illustrations, the practice-area labels, the certification filter and the LinkedIn URL. Update them when you change the matching data.
 
-`.github/workflows/test.yml` calls Playwright, but the repo has no Playwright config or tests and the workflow has never run. Don't rely on it.
+There is no GitHub Actions CI. The only check on PRs is Vercel's preview deployment.
 
 ## Architecture
 
@@ -52,16 +52,6 @@ A single-page React 18 portfolio (Create React App, `react-scripts` 5). There is
   - update the Projects intro count ("Seven current projects…") in `EngineeringJournal.js`
   - update the `Featured systems` value in `STATS`
   - update the illustration count in the test
-
-### Legacy, unused code
-
-These files come from an earlier game-style version of the site. Nothing reachable from `App.js` imports them:
-- `src/components/` `GameCanvas`, `GameMenu`, `HUD`, `NPC`, `Player`, `TileMap`, `TitleScreen`, `TouchControls`, `DialogBox`, `LoadingScreen`
-- `src/components/panels/*`
-- `src/game/*`
-- `src/hooks/useGameInput.js`
-
-Don't edit them to change the live site.
 
 ## Styling
 

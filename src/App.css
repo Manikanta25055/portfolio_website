@@ -1221,6 +1221,27 @@ h3 {
   transform: translate(3px, -3px);
 }
 
+/* Featured (newest) project: spans the full row on wide screens */
+@media (min-width: 841px) {
+  .project-grid > .project-card:first-child {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    grid-auto-rows: auto;
+    column-gap: 40px;
+    align-content: start;
+  }
+  .project-grid > .project-card:first-child > * { grid-column: 2; }
+  .project-grid > .project-card:first-child > .project-card-top { grid-column: 1 / -1; }
+  .project-grid > .project-card:first-child > .project-illustration {
+    grid-column: 1;
+    grid-row: 2 / span 7;
+    align-self: start;
+    margin-bottom: 0;
+  }
+  .project-grid > .project-card:first-child > .project-badge { justify-self: start; }
+}
+
 /* Project modal */
 .modal-backdrop {
   position: fixed;

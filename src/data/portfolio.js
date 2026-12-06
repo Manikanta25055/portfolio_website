@@ -99,6 +99,30 @@ export const EXPERIENCE = [
 
 export const PROJECTS = [
   {
+    id: 'ev-pil',
+    title: 'EV Energy Management on a Microcontroller',
+    subtitle: 'Processor-in-the-loop study on ESP32-S3',
+    period: 'Aug 2026 - Present',
+    badge: 'Latest · Manuscript',
+    overview: 'Rule-based and learned (Soft Actor-Critic) energy managers run on an ESP32-S3 as a 10 Hz supervisory task above a 100 Hz speed loop, while a laptop simulates the vehicle over USB serial. Every claim is labelled as measured on the board, evaluated in the loop, or host-simulated.',
+    highlights: [
+      'Traced an early 8.28% learned saving to a flaw in the vehicle model, which billed battery power at the capped ceiling while accelerating on uncapped torque; withdrew the claim and corrected the plant.',
+      'After the fix, 36 board runs and 2,282,832 control steps with zero late steps: the learned policy used 0.94% more energy on average and was lower in only 1 of 16 settings (exact Wilcoxon p = 0.0005 across 12 conditions).',
+      'An approximate dynamic-programming reference showed the rules sit within 0.01% to 0.16% of a feasible policy, so there was little room for learning to win.',
+      'A two-state Kalman estimator on the speed reading cut energy lost at 10x sensor noise from 9.44 to 0.24 Wh/km; a first-order low-pass filter recovered nearly as much at about three times the tracking error.',
+      'Every learned component is reported with its on-board cost: the policy runs in 0.121 ms in 19.3 KB, and a Transformer power forecaster measured 36.46 ms against a 40 ms budget.',
+      'C firmware with fault monitor and serial protocol, native C test harnesses, a pytest suite, and a 25-page manuscript with a reproducibility manifest.',
+    ],
+    metrics: [
+      { value: '36', label: 'board runs' },
+      { value: '0', label: 'late control steps' },
+      { value: '−97%', label: 'noise energy loss' },
+      { value: '0.121', label: 'ms policy on target' },
+    ],
+    stack: ['ESP32-S3', 'C', 'Python', 'PyTorch', 'Soft Actor-Critic', 'Kalman filter', 'Dynamic programming', 'pytest'],
+    link: 'https://github.com/Manikanta25055/ev-pil-energy-management',
+  },
+  {
     id: 'mak8u',
     title: 'MAK8u',
     subtitle: 'Asymmetric dual-core microcontroller',

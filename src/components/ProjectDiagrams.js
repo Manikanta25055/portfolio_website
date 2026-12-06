@@ -273,7 +273,40 @@ function SmartFactory() {
   );
 }
 
+function EvPil() {
+  return (
+    <>
+      <WindowChrome x={10} y={14} w={150} h={172} title="HOST · VEHICLE SIM" />
+      <text className="dg-sub dg-start" x="20" y="38" dy="0.35em">DRIVE CYCLE · US06</text>
+      <path className="dg-axis" d="M20 48V78H150" />
+      <path className="dg-trace" d="M22 76c8 0 10-18 18-20s8 8 14 6 6-14 14-16 10 20 18 18 6-10 14-10 10 14 18 14 8-6 12-6" />
+      <Box x={20} y={88} w={130} h={34} label="VEHICLE MODEL" sub="BATTERY · DRIVETRAIN" />
+      <path className="dg-wire" d="M85 122V132" />
+      <Box x={20} y={132} w={130} h={24} label="ENERGY · Wh/km" variant="paper" />
+      <text className="dg-sub" x="85" y="170" dy="0.35em">PIL-EVALUATED</text>
+
+      <Arrow x1={160} y1={76} x2={208} y2={76} flow />
+      <Arrow x1={208} y1={124} x2={160} y2={124} flow />
+      <text className="dg-note" x="184" y="70">SPEED</text>
+      <text className="dg-note" x="184" y="138">COMMAND</text>
+      <text className="dg-sub" x="184" y="96" dy="0.35em">USB</text>
+      <text className="dg-sub" x="184" y="106" dy="0.35em">SERIAL</text>
+
+      <rect className="dg-boundary" x="208" y="14" width="182" height="172" rx="6" />
+      <text className="dg-sub dg-start" x="218" y="26" dy="0.35em">ESP32-S3 · TARGET</text>
+      <Box x={220} y={38} w={158} h={38} label="SUPERVISOR · 10 Hz" sub="RULES vs SAC" variant="accent" />
+      <path className="dg-wire" d="M299 76V86" />
+      <Box x={220} y={86} w={158} h={34} label="SPEED LOOP · 100 Hz" sub="TRACKING CONTROL" variant="ink" />
+      <path className="dg-wire" d="M259 120V130M339 120V130" />
+      <Box x={220} y={130} w={78} h={30} label="KALMAN" sub="2-STATE" variant="paper" />
+      <Box x={300} y={130} w={78} h={30} label="FAULT" sub="MONITOR" variant="paper" />
+      <text className="dg-sub" x="299" y="174" dy="0.35em">POLICY 0.121 ms · 19.3 KB</text>
+    </>
+  );
+}
+
 const DIAGRAMS = {
+  'ev-pil': { caption: 'Processor-in-the-loop setup', spec: '10 / 100 Hz · USB', Diagram: EvPil },
   mak8u: { caption: 'Dual-core block diagram', spec: '50 / 100 MHz · 2:1', Diagram: Mak8u },
   garuda: { caption: 'On-device inference path', spec: '13 TOPS · INT8', Diagram: Garuda },
   breadth: { caption: 'Sensing-to-alert data path', spec: '104-feature RF', Diagram: Breadth },

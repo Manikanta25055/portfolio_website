@@ -22,6 +22,18 @@ export const UPCOMING_ROLE = {
   label: 'Upcoming',
 };
 
+// Shown on the back of the upcoming-role card (the user flips it).
+export const PAST_ROLE = {
+  role: 'Systems & Digital Engineering Intern',
+  company: 'Boeing',
+  logo: '/logos/boeing.png',
+  term: "Summer Internship '26",
+  period: 'May – Jul 2026',
+  label: 'Completed',
+  offer: 'PPO secured',
+  note: 'Built fleet-maintenance analytics and failure-prediction models; converted the internship into a pre-placement offer.',
+};
+
 export const HERO_FOCUS = [
   'custom silicon, from ISA to RTL',
   'edge AI that never leaves the device',

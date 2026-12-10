@@ -99,4 +99,26 @@ describe('EngineeringJournal interface enhancements', () => {
     act(() => window.dispatchEvent(new Event('scroll')));
     expect(header.classList.contains('is-hidden')).toBe(false);
   });
+
+  test('flips the Goldman Sachs card to reveal the Boeing internship and PPO', () => {
+    const flip = container.querySelector('.role-flip');
+    const button = container.querySelector('.flip-hint');
+
+    expect(flip.classList.contains('is-flipped')).toBe(false);
+    expect(container.querySelector('.role-face-back').textContent).toContain('PPO secured');
+
+    act(() => {
+      button.click();
+    });
+
+    expect(flip.classList.contains('is-flipped')).toBe(true);
+    expect(button.getAttribute('aria-pressed')).toBe('true');
+    expect(container.querySelector('.role-face-back').getAttribute('aria-hidden')).toBe('false');
+
+    act(() => {
+      flip.click();
+    });
+
+    expect(flip.classList.contains('is-flipped')).toBe(false);
+  });
 });

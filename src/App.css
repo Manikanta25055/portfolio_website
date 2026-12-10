@@ -706,6 +706,187 @@ h3 {
   line-height: 1.55;
 }
 
+/* Role flip card: Goldman Sachs on the front, Boeing on the back */
+.role-flip-wrap {
+  position: relative;
+  z-index: 2;
+}
+
+.role-flip {
+  position: relative;
+  display: grid;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+  transition: transform 320ms var(--ease-out);
+}
+
+.role-flip:hover { transform: translateY(-3px); }
+
+.role-face {
+  grid-area: 1 / 1;
+  min-width: 0;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  -webkit-transform: perspective(1600px) rotateY(0deg);
+  transform: perspective(1600px) rotateY(0deg);
+  -webkit-transform-origin: 50% 50%;
+  transform-origin: 50% 50%;
+  /* visibility swaps exactly at the half-turn, so the hidden face can never
+     bleed through in browsers with partial backface-visibility support */
+  transition:
+    transform 860ms cubic-bezier(0.645, 0.045, 0.355, 1),
+    visibility 0s linear 430ms;
+  will-change: transform;
+}
+
+.role-face-back {
+  visibility: hidden;
+  -webkit-transform: perspective(1600px) rotateY(180deg);
+  transform: perspective(1600px) rotateY(180deg);
+}
+
+.role-face-back::before { background: var(--navy); }
+
+.role-flip.is-flipped .role-face-front {
+  visibility: hidden;
+  -webkit-transform: perspective(1600px) rotateY(-180deg);
+  transform: perspective(1600px) rotateY(-180deg);
+}
+
+.role-flip.is-flipped .role-face-back {
+  visibility: visible;
+  -webkit-transform: perspective(1600px) rotateY(0deg);
+  transform: perspective(1600px) rotateY(0deg);
+}
+
+/* the card lifts slightly toward the viewer mid-turn, like a real card */
+.role-flip.lift-a { animation: role-lift-a 860ms cubic-bezier(0.645, 0.045, 0.355, 1); }
+.role-flip.lift-b { animation: role-lift-b 860ms cubic-bezier(0.645, 0.045, 0.355, 1); }
+
+@keyframes role-lift-a {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-10px) scale(1.035); }
+}
+
+@keyframes role-lift-b {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-10px) scale(1.035); }
+}
+
+/* a small teaser turn so visitors notice there is a second side */
+.role-flip:not(.lift-a):not(.lift-b) .role-face-front {
+  animation: role-peek 1.5s cubic-bezier(0.45, 0, 0.25, 1) 2.6s 2;
+}
+
+@keyframes role-peek {
+  0%, 100% { transform: perspective(1600px) rotateY(0deg); }
+  40% { transform: perspective(1600px) rotateY(-14deg); }
+  70% { transform: perspective(1600px) rotateY(3deg); }
+}
+
+.upcoming-label-past span {
+  background: var(--subtle);
+  box-shadow: 0 0 0 4px rgba(141, 134, 126, 0.16);
+}
+
+.boeing-fallback {
+  color: var(--navy);
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+}
+
+.role-back-meta {
+  margin-top: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.role-back-meta .upcoming-dates { margin-top: 0; }
+
+.ppo-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1px solid rgba(23, 107, 74, 0.28);
+  border-radius: 999px;
+  background: rgba(23, 107, 74, 0.1);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  color: var(--green);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.ppo-badge span {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  display: inline-grid;
+  place-items: center;
+  background: var(--green);
+  color: var(--paper);
+  font-size: 9px;
+  letter-spacing: 0;
+}
+
+.flip-hint {
+  margin: 26px auto 0;
+  padding: 7px 14px 7px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(255, 252, 246, 0.55);
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  backdrop-filter: blur(14px) saturate(150%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 6px 18px rgba(21, 21, 21, 0.06);
+  color: var(--muted);
+  font: inherit;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color 200ms ease, border-color 200ms ease, transform 200ms var(--ease-out);
+}
+
+.flip-hint:hover { color: var(--red); border-color: rgba(182, 47, 33, 0.3); transform: translateY(-1px); }
+.flip-hint:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; }
+
+.flip-hint-icon {
+  width: 34px;
+  height: 24px;
+  flex: none;
+  overflow: visible;
+  transition: transform 600ms var(--ease-out);
+}
+
+.flip-hint[aria-pressed='true'] .flip-hint-icon { transform: scaleX(-1); }
+
+.flip-hint-back { fill: rgba(182, 47, 33, 0.12); stroke: var(--red); stroke-width: 1.2; }
+.flip-hint-front { fill: var(--paper); stroke: var(--ink); stroke-width: 1.2; }
+.flip-hint-arrow { fill: none; stroke: var(--red); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+
+.flip-hint-dots { display: inline-flex; gap: 4px; }
+
+.flip-hint-dots i {
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--line);
+  transition: width 300ms var(--ease-out), background 300ms ease;
+}
+
+.flip-hint-dots i.is-active { width: 14px; background: var(--red); }
+
 .stat-strip {
   position: relative;
   z-index: 2;
@@ -2061,7 +2242,7 @@ footer {
   .nav-resume { background: var(--ink); color: var(--paper); }
   .hero-section { min-height: auto; grid-template-columns: 1fr; padding-top: 80px; }
   .hero-copy { max-width: 700px; }
-  .upcoming-card { max-width: 520px; }
+  .role-flip-wrap { max-width: 520px; }
   .practice-map { grid-template-columns: minmax(190px, 0.7fr) 150px minmax(0, 1.4fr); gap: 22px; }
   .practice-map figcaption { padding-right: 18px; }
   .practice-graphic { width: 138px; height: 138px; }
@@ -2216,6 +2397,10 @@ footer {
     transition-duration: 0.01ms !important;
   }
   [data-reveal] { opacity: 1; transform: none; }
+  .role-face { transition-delay: 0s; }
+  .role-flip .role-face-front,
+  .role-flip.lift-a,
+  .role-flip.lift-b { animation: none !important; }
   .hero-line > span { transform: none; }
   .hero-rotator,
   .hero-domains li { opacity: 1; }

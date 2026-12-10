@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import goldmanSachsLogo from '../assets/goldman-sachs.png';
 import ProjectIllustration from './ProjectDiagrams';
 import {
@@ -27,6 +27,59 @@ const NAV_ITEMS = [
 ];
 
 const asset = (path) => `${process.env.PUBLIC_URL}${path}`;
+
+const SITE_URL = `https://${PERSONAL.website}`;
+
+async function copyText(text) {
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch (error) {
+    // fall through to the legacy path
+  }
+  const field = document.createElement('textarea');
+  field.value = text;
+  field.setAttribute('readonly', '');
+  field.style.position = 'fixed';
+  field.style.opacity = '0';
+  document.body.appendChild(field);
+  field.select();
+  let copied = false;
+  try {
+    copied = document.execCommand('copy');
+  } catch (error) {
+    copied = false;
+  }
+  field.remove();
+  return copied;
+}
+
+function useCopy(resetAfter = 1800) {
+  const [copied, setCopied] = useState(false);
+  const timer = useRef(null);
+
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+
+  const copy = useCallback(async (text) => {
+    const ok = await copyText(text);
+    if (!ok) return;
+    setCopied(true);
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => setCopied(false), resetAfter);
+  }, [resetAfter]);
+
+  return [copied, copy];
+}
+
+const PROJECT_HASH = /^#project\/(.+)$/;
+
+function projectFromHash() {
+  const match = window.location.hash.match(PROJECT_HASH);
+  if (!match) return null;
+  return PROJECTS.find((project) => project.id === decodeURIComponent(match[1])) || null;
+}
 
 function useActiveSection() {
   const [active, setActive] = useState('home');
@@ -139,7 +192,175 @@ function useHeaderVisibility(menuOpen) {
   return hidden;
 }
 
-function Header({ active, onNavigate }) {
+const IS_MAC = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent || '');
+const PALETTE_SHORTCUT = IS_MAC ? '⌘K' : 'Ctrl K';
+
+function buildPaletteItems(copyEmail) {
+  const scrollTo = (id) => document.getElementById(id)?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+  const openUrl = (url) => window.open(url, '_blank', 'noopener,noreferrer');
+
+  return [
+    ...NAV_ITEMS.map((item) => ({
+      id: `section-${item.id}`,
+      group: 'Sections',
+      label: item.label,
+      run: () => scrollTo(item.id),
+    })),
+    ...PROJECTS.map((project) => ({
+      id: `project-${project.id}`,
+      group: 'Projects',
+      label: project.title,
+      hint: project.subtitle,
+      run: () => {
+        window.location.hash = `project/${project.id}`;
+      },
+    })),
+    { id: 'action-email', group: 'Actions', label: 'Copy email address', hint: PERSONAL.email, run: () => copyEmail(PERSONAL.email) },
+    { id: 'action-mail', group: 'Actions', label: 'Write an email', hint: 'Opens your mail app', run: () => { window.location.href = `mailto:${PERSONAL.email}`; } },
+    { id: 'action-resume', group: 'Actions', label: 'Open résumé (PDF)', run: () => openUrl(asset('/Gonugondla_Veera_Manikanta_Resume.pdf')) },
+    { id: 'action-github', group: 'Actions', label: 'GitHub', hint: '@Manikanta25055', run: () => openUrl(`https://${PERSONAL.github}`) },
+    { id: 'action-linkedin', group: 'Actions', label: 'LinkedIn', run: () => openUrl(`https://${PERSONAL.linkedin}`) },
+  ];
+}
+
+function CommandPalette({ open, onClose }) {
+  const [query, setQuery] = useState('');
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [, copyEmail] = useCopy();
+  const inputRef = useRef(null);
+  const listRef = useRef(null);
+  const items = useRef(null);
+  if (!items.current) items.current = buildPaletteItems(copyEmail);
+
+  const needle = query.trim().toLowerCase();
+  const results = needle
+    ? items.current.filter((item) => `${item.group} ${item.label} ${item.hint || ''}`.toLowerCase().includes(needle))
+    : items.current;
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const previouslyFocused = document.activeElement;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    setQuery('');
+    setActiveIndex(0);
+    inputRef.current?.focus();
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      previouslyFocused?.focus?.();
+    };
+  }, [open]);
+
+  useEffect(() => {
+    listRef.current?.querySelector('[aria-selected="true"]')?.scrollIntoView?.({ block: 'nearest' });
+  }, [activeIndex]);
+
+  if (!open) return null;
+
+  const run = (item) => {
+    if (!item) return;
+    onClose();
+    // let the palette close (and restore scrolling) before acting
+    window.setTimeout(item.run, 0);
+  };
+
+  const onKeyDown = (event) => {
+    if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      setActiveIndex((index) => (results.length ? (index + 1) % results.length : 0));
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      setActiveIndex((index) => (results.length ? (index - 1 + results.length) % results.length : 0));
+    } else if (event.key === 'Enter') {
+      event.preventDefault();
+      run(results[activeIndex]);
+    } else if (event.key === 'Escape' || event.key === 'Tab') {
+      event.preventDefault();
+      onClose();
+    }
+  };
+
+  let lastGroup = null;
+
+  return (
+    <div className="palette-backdrop" role="presentation" onMouseDown={onClose}>
+      <div
+        className="palette"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Quick navigation"
+        onMouseDown={(event) => event.stopPropagation()}
+      >
+        <div className="palette-search">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4 4" /></svg>
+          <input
+            ref={inputRef}
+            type="text"
+            value={query}
+            placeholder="Jump to a section, project or action…"
+            aria-label="Search the site"
+            role="combobox"
+            aria-expanded="true"
+            aria-controls="palette-list"
+            aria-activedescendant={results[activeIndex] ? `palette-${results[activeIndex].id}` : undefined}
+            autoComplete="off"
+            spellCheck="false"
+            onChange={(event) => {
+              setQuery(event.target.value);
+              setActiveIndex(0);
+            }}
+            onKeyDown={onKeyDown}
+          />
+          <kbd>Esc</kbd>
+        </div>
+        <ul id="palette-list" ref={listRef} className="palette-list" role="listbox" aria-label="Results">
+          {results.length === 0 && <li className="palette-empty" role="presentation">No matches</li>}
+          {results.map((item, index) => {
+            const header = item.group !== lastGroup ? item.group : null;
+            lastGroup = item.group;
+            return (
+              <React.Fragment key={item.id}>
+                {header && <li className="palette-group" role="presentation">{header}</li>}
+                <li
+                  id={`palette-${item.id}`}
+                  role="option"
+                  aria-selected={index === activeIndex}
+                  className={index === activeIndex ? 'is-active' : ''}
+                  onMouseMove={() => setActiveIndex(index)}
+                  onClick={() => run(item)}
+                >
+                  <span>{item.label}</span>
+                  {item.hint && <small>{item.hint}</small>}
+                  <i aria-hidden="true">↵</i>
+                </li>
+              </React.Fragment>
+            );
+          })}
+        </ul>
+        <div className="palette-footer" aria-hidden="true">
+          <span><kbd>↑</kbd><kbd>↓</kbd> move</span>
+          <span><kbd>↵</kbd> open</span>
+          <span><kbd>{PALETTE_SHORTCUT}</kbd> toggle</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function usePaletteShortcut(setOpen) {
+  useEffect(() => {
+    const onKeyDown = (event) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        setOpen((value) => !value);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [setOpen]);
+}
+
+function Header({ active, onNavigate, onOpenPalette }) {
   const [open, setOpen] = useState(false);
   const scrollProgress = useScrollProgress();
   const hidden = useHeaderVisibility(open);
@@ -188,6 +409,10 @@ function Header({ active, onNavigate }) {
         </nav>
 
         <div className="header-controls">
+          <button className="palette-trigger" type="button" onClick={onOpenPalette} aria-label={`Quick navigation (${PALETTE_SHORTCUT})`}>
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4 4" /></svg>
+            <kbd aria-hidden="true">{PALETTE_SHORTCUT}</kbd>
+          </button>
           <button
             className="menu-toggle"
             type="button"
@@ -277,40 +502,40 @@ function useRotatingIndex(length, interval = 2800) {
   return index;
 }
 
-function FlipHint() {
-  return (
-    <svg className="flip-hint-icon" viewBox="0 0 40 28" aria-hidden="true" focusable="false">
-      <rect className="flip-hint-back" x="13" y="3" width="17" height="21" rx="2.5" />
-      <rect className="flip-hint-front" x="6" y="6" width="17" height="21" rx="2.5" />
-      <path className="flip-hint-arrow" d="M25 4.5c5.2.4 9 3.6 9.5 8" />
-      <path className="flip-hint-arrow" d="M32.4 10.6l2.1 2.4 2-2.6" />
-    </svg>
-  );
-}
-
-function RoleFlipCard() {
-  const [flipped, setFlipped] = useState(false);
+function RoleDeck() {
+  const [top, setTop] = useState(0);
   const [touched, setTouched] = useState(false);
   const [logoFailed, setLogoFailed] = useState(false);
   const [pastLogoFailed, setPastLogoFailed] = useState(false);
 
-  const toggle = () => {
+  const show = (index) => {
+    if (index === top) return;
     setTouched(true);
-    setFlipped((value) => !value);
+    setTop(index);
+  };
+  const shuffle = () => show(top === 0 ? 1 : 0);
+
+  const cardClass = (index) => {
+    const isTop = index === top;
+    return [
+      'upcoming-card deck-card',
+      index === 0 ? 'deck-card-goldman' : 'deck-card-boeing',
+      isTop ? 'is-top' : 'is-under',
+      touched ? (isTop ? 'shuffle-in' : 'shuffle-out') : '',
+    ].filter(Boolean).join(' ');
   };
 
-  const flipClass = [
-    'role-flip',
-    flipped ? 'is-flipped' : '',
-    touched ? (flipped ? 'lift-a' : 'lift-b') : '',
-  ].filter(Boolean).join(' ');
+  const cards = [
+    { label: `Show ${UPCOMING_ROLE.company}` },
+    { label: `Show ${PAST_ROLE.company} internship` },
+  ];
 
   return (
-    <div className="role-flip-wrap" data-reveal>
-      <div className={flipClass} onClick={toggle}>
+    <div className="role-deck-wrap" data-reveal>
+      <div className={`role-deck ${touched ? '' : 'is-idle'}`} onClick={shuffle}>
         <aside
-          className="upcoming-card role-face role-face-front"
-          aria-hidden={flipped}
+          className={cardClass(0)}
+          aria-hidden={top !== 0}
           aria-label={`${UPCOMING_ROLE.label} ${UPCOMING_ROLE.role} at ${UPCOMING_ROLE.company}`}
         >
           <div className="upcoming-label"><span /> {UPCOMING_ROLE.label}</div>
@@ -339,8 +564,8 @@ function RoleFlipCard() {
         </aside>
 
         <aside
-          className="upcoming-card role-face role-face-back"
-          aria-hidden={!flipped}
+          className={cardClass(1)}
+          aria-hidden={top !== 1}
           aria-label={`${PAST_ROLE.label}: ${PAST_ROLE.role} at ${PAST_ROLE.company}, ${PAST_ROLE.period}. ${PAST_ROLE.offer}.`}
         >
           <div className="upcoming-label upcoming-label-past"><span /> {PAST_ROLE.label}</div>
@@ -368,22 +593,17 @@ function RoleFlipCard() {
         </aside>
       </div>
 
-      <button
-        type="button"
-        className="flip-hint"
-        onClick={toggle}
-        aria-pressed={flipped}
-        aria-label={flipped ? `Flip back to ${UPCOMING_ROLE.company}` : `Flip card to see ${PAST_ROLE.company} internship`}
-      >
-        <FlipHint />
-        <span className="flip-hint-text">
-          {flipped ? `Back to ${UPCOMING_ROLE.company}` : `Flip · ${PAST_ROLE.company} ${PAST_ROLE.term}`}
-        </span>
-        <span className="flip-hint-dots" aria-hidden="true">
-          <i className={flipped ? '' : 'is-active'} />
-          <i className={flipped ? 'is-active' : ''} />
-        </span>
-      </button>
+      <div className="deck-dots" role="group" aria-label="Role cards">
+        {cards.map((card, index) => (
+          <button
+            key={card.label}
+            type="button"
+            aria-label={card.label}
+            aria-current={index === top}
+            onClick={() => show(index)}
+          />
+        ))}
+      </div>
     </div>
   );
 }
@@ -433,7 +653,7 @@ function Hero() {
         </a>
       </div>
 
-      <RoleFlipCard />
+      <RoleDeck />
 
       <PracticeMap />
 
@@ -503,6 +723,7 @@ function PatentNote({ patent }) {
 }
 
 function ProjectModal({ project, figure, onClose }) {
+  const [linkCopied, copyLink] = useCopy();
   const closeRef = useRef(null);
   const modalRef = useRef(null);
 
@@ -576,9 +797,19 @@ function ProjectModal({ project, figure, onClose }) {
           <div className="tag-list">
             {project.stack.map((item) => <span key={item}>{item}</span>)}
           </div>
-          {project.link && (
-            <a className="button button-primary modal-link" href={project.link} target="_blank" rel="noreferrer">View repository <span aria-hidden="true">↗</span></a>
-          )}
+          <div className="modal-actions">
+            {project.link && (
+              <a className="button button-primary" href={project.link} target="_blank" rel="noreferrer">View repository <span aria-hidden="true">↗</span></a>
+            )}
+            <button
+              className="button copy-button"
+              type="button"
+              onClick={() => copyLink(`${SITE_URL}/#project/${project.id}`)}
+            >
+              {linkCopied ? 'Link copied' : 'Copy link'} <span aria-hidden="true">{linkCopied ? '✓' : '⧉'}</span>
+            </button>
+            <span className="visually-hidden" role="status">{linkCopied ? 'Link to this project copied' : ''}</span>
+          </div>
         </div>
       </div>
     </div>
@@ -587,6 +818,31 @@ function ProjectModal({ project, figure, onClose }) {
 
 function Projects() {
   const [selectedProject, setSelectedProject] = useState(null);
+
+  // Projects can be opened from a shareable link such as /#project/mak-8.
+  useEffect(() => {
+    const openFromHash = () => {
+      const project = projectFromHash();
+      if (!project) return;
+      setSelectedProject(project);
+      document.getElementById('projects')?.scrollIntoView?.({ block: 'start' });
+    };
+    openFromHash();
+    window.addEventListener('hashchange', openFromHash);
+    return () => window.removeEventListener('hashchange', openFromHash);
+  }, []);
+
+  const openProject = (project) => {
+    setSelectedProject(project);
+    window.history.replaceState(null, '', `#project/${project.id}`);
+  };
+
+  const closeProject = useCallback(() => {
+    setSelectedProject(null);
+    if (PROJECT_HASH.test(window.location.hash)) {
+      window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}`);
+    }
+  }, []);
 
   return (
     <section id="projects" className="content-section">
@@ -599,7 +855,7 @@ function Projects() {
 
       <div className="project-grid">
         {PROJECTS.map((project, index) => (
-          <button className="project-card" type="button" key={project.id} onClick={() => setSelectedProject(project)} data-reveal>
+          <button className="project-card" type="button" key={project.id} onClick={() => openProject(project)} data-reveal>
             <div className="project-card-top">
               <span>P/{String(index + 1).padStart(2, '0')}</span>
               <time>{project.period}</time>
@@ -624,7 +880,7 @@ function Projects() {
         <ProjectModal
           project={selectedProject}
           figure={PROJECTS.indexOf(selectedProject) + 1}
-          onClose={() => setSelectedProject(null)}
+          onClose={closeProject}
         />
       )}
     </section>
@@ -762,6 +1018,8 @@ function Research() {
 }
 
 function Contact() {
+  const [emailCopied, copyEmail] = useCopy();
+
   return (
     <section id="contact" className="contact-section" data-reveal>
       <span className="section-index">06 / Contact</span>
@@ -769,6 +1027,11 @@ function Contact() {
         <div>
           <h2>Let’s build something<br /><em>that has to work.</em></h2>
           <p>For engineering, systems, operations, and research conversations.</p>
+          <button className="copy-pill" type="button" onClick={() => copyEmail(PERSONAL.email)}>
+            <span aria-hidden="true">{emailCopied ? '✓' : '⧉'}</span>
+            {emailCopied ? 'Email copied' : 'Copy email address'}
+          </button>
+          <span className="visually-hidden" role="status">{emailCopied ? 'Email address copied' : ''}</span>
         </div>
         <div className="contact-links">
           <a href={`mailto:${PERSONAL.email}`}><span>Email</span><strong>{PERSONAL.email}</strong><i>↗</i></a>
@@ -787,7 +1050,10 @@ function Contact() {
 
 export default function EngineeringJournal() {
   const [active, setActive] = useActiveSection();
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const closePalette = useCallback(() => setPaletteOpen(false), []);
   useReveal();
+  usePaletteShortcut(setPaletteOpen);
 
   useEffect(() => {
     delete document.documentElement.dataset.theme;
@@ -797,7 +1063,8 @@ export default function EngineeringJournal() {
   return (
     <div className="portfolio-shell">
       <a className="skip-link" href="#main-content">Skip to content</a>
-      <Header active={active} onNavigate={setActive} />
+      <Header active={active} onNavigate={setActive} onOpenPalette={() => setPaletteOpen(true)} />
+      <CommandPalette open={paletteOpen} onClose={closePalette} />
       <main id="main-content">
         <Hero />
         <Experience />

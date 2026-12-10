@@ -297,6 +297,177 @@ main {
   text-transform: uppercase;
 }
 
+/* Command palette (⌘K / Ctrl K) */
+.palette-trigger {
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 1px solid rgba(21, 21, 21, 0.14);
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: rgba(255, 252, 246, 0.55);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  backdrop-filter: blur(12px) saturate(140%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  color: var(--muted);
+  cursor: pointer;
+  transition: color 180ms ease, border-color 180ms ease;
+}
+
+.palette-trigger:hover { color: var(--red); border-color: rgba(182, 47, 33, 0.3); }
+.palette-trigger:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+
+.palette-trigger svg,
+.palette-search svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+.palette kbd,
+.palette-trigger kbd {
+  padding: 2px 6px;
+  border: 1px solid rgba(21, 21, 21, 0.12);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.6);
+  color: var(--muted);
+  font: 600 9px/1.4 var(--sans);
+  letter-spacing: 0.06em;
+}
+
+.palette-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 400;
+  padding: min(14vh, 120px) 16px 16px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  background: rgba(21, 21, 21, 0.28);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  animation: backdrop-in 160ms ease both;
+}
+
+.palette {
+  width: min(600px, 100%);
+  max-height: min(70vh, 560px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  border-radius: 18px;
+  background: rgba(255, 252, 246, 0.82);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  backdrop-filter: blur(22px) saturate(160%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 30px 80px -20px rgba(21, 21, 21, 0.35);
+  animation: palette-in 220ms var(--ease-out) both;
+}
+
+@keyframes palette-in {
+  from { opacity: 0; transform: translateY(-8px) scale(0.98); }
+}
+
+.palette-search {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--muted);
+}
+
+.palette-search input {
+  min-width: 0;
+  flex: 1;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--ink);
+  font: 500 16px/1.4 var(--sans);
+}
+
+.palette-search input::placeholder { color: var(--subtle); }
+
+.palette-list {
+  margin: 0;
+  padding: 6px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+}
+
+.palette-group {
+  padding: 12px 10px 6px;
+  color: var(--subtle);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.palette-list [role='option'] {
+  padding: 10px 12px;
+  border-radius: 10px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 12px;
+  color: var(--ink);
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.palette-list [role='option'] small {
+  overflow: hidden;
+  color: var(--subtle);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.palette-list [role='option'] i {
+  grid-column: 3;
+  color: var(--red);
+  font-style: normal;
+  opacity: 0;
+}
+
+.palette-list [role='option'].is-active {
+  background: rgba(182, 47, 33, 0.08);
+  box-shadow: inset 0 0 0 1px rgba(182, 47, 33, 0.16);
+}
+
+.palette-list [role='option'].is-active i { opacity: 1; }
+
+.palette-empty {
+  padding: 22px 12px;
+  color: var(--subtle);
+  font-size: 13px;
+  text-align: center;
+}
+
+.palette-footer {
+  padding: 10px 16px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  gap: 16px;
+  color: var(--subtle);
+  font-size: 10px;
+}
+
+.palette-footer kbd { margin-right: 4px; }
+
+@media (max-width: 560px) {
+  .palette-trigger kbd,
+  .palette-footer { display: none; }
+}
+
 /* Shared */
 section {
   scroll-margin-top: 92px;
@@ -706,84 +877,82 @@ h3 {
   line-height: 1.55;
 }
 
-/* Role flip card: Goldman Sachs on the front, Boeing on the back */
-.role-flip-wrap {
+/* Role deck: two cards stacked; Goldman Sachs on top, Boeing tucked beneath.
+   Clicking shuffles the top card out to the left and slides it under. */
+.role-deck-wrap {
   position: relative;
   z-index: 2;
 }
 
-.role-flip {
+.role-deck {
   position: relative;
   display: grid;
+  padding-bottom: 18px; /* room for the card peeking out underneath */
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  -webkit-user-select: none;
-  user-select: none;
-  transition: transform 320ms var(--ease-out);
 }
 
-.role-flip:hover { transform: translateY(-3px); }
-
-.role-face {
+.role-deck .deck-card {
   grid-area: 1 / 1;
   min-width: 0;
+  border-color: rgba(21, 21, 21, 0.85);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.7),
+    0 1px 2px rgba(21, 21, 21, 0.06),
+    0 18px 40px -12px rgba(21, 21, 21, 0.18);
+  -webkit-transform-origin: 50% 100%;
+  transform-origin: 50% 100%;
+  transition: transform 420ms var(--ease-out), box-shadow 420ms var(--ease-out), opacity 420ms ease;
   -webkit-backface-visibility: hidden;
   backface-visibility: hidden;
-  -webkit-transform: perspective(1600px) rotateY(0deg);
-  transform: perspective(1600px) rotateY(0deg);
-  -webkit-transform-origin: 50% 50%;
-  transform-origin: 50% 50%;
-  /* visibility swaps exactly at the half-turn, so the hidden face can never
-     bleed through in browsers with partial backface-visibility support */
-  transition:
-    transform 860ms cubic-bezier(0.645, 0.045, 0.355, 1),
-    visibility 0s linear 430ms;
-  will-change: transform;
 }
 
-.role-face-back {
-  visibility: hidden;
-  -webkit-transform: perspective(1600px) rotateY(180deg);
-  transform: perspective(1600px) rotateY(180deg);
+.role-deck .deck-card.is-top {
+  z-index: 2;
+  -webkit-transform: translate3d(0, 0, 0);
+  transform: translate3d(0, 0, 0);
 }
 
-.role-face-back::before { background: var(--navy); }
-
-.role-flip.is-flipped .role-face-front {
-  visibility: hidden;
-  -webkit-transform: perspective(1600px) rotateY(-180deg);
-  transform: perspective(1600px) rotateY(-180deg);
+.role-deck .deck-card.is-under {
+  z-index: 1;
+  -webkit-transform: translate3d(0, 18px, 0) scale(0.92);
+  transform: translate3d(0, 18px, 0) scale(0.92);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 6px 16px -10px rgba(21, 21, 21, 0.2);
+  pointer-events: none;
 }
 
-.role-flip.is-flipped .role-face-back {
-  visibility: visible;
-  -webkit-transform: perspective(1600px) rotateY(0deg);
-  transform: perspective(1600px) rotateY(0deg);
+.role-deck .deck-card > * { transition: opacity 260ms ease 220ms; }
+.role-deck .deck-card.is-under > * { opacity: 0; transition: opacity 200ms ease 480ms; }
+
+@media (hover: hover) {
+  .role-deck:hover .deck-card.is-top { transform: translate3d(0, -4px, 0); }
+  .role-deck:hover .deck-card.is-under { transform: translate3d(0, 22px, 0) scale(0.92); }
 }
 
-/* the card lifts slightly toward the viewer mid-turn, like a real card */
-.role-flip.lift-a { animation: role-lift-a 860ms cubic-bezier(0.645, 0.045, 0.355, 1); }
-.role-flip.lift-b { animation: role-lift-b 860ms cubic-bezier(0.645, 0.045, 0.355, 1); }
+/* the shuffle: top card slides out left with a slight tilt, tucks under;
+   the lower card rises into place at the same moment */
+.role-deck .deck-card.shuffle-out { animation: deck-out 760ms cubic-bezier(0.55, 0, 0.25, 1) both; }
+.role-deck .deck-card.shuffle-in { animation: deck-in 760ms cubic-bezier(0.55, 0, 0.25, 1) both; }
 
-@keyframes role-lift-a {
-  0%, 100% { transform: translateY(0) scale(1); }
-  50% { transform: translateY(-10px) scale(1.035); }
+@keyframes deck-out {
+  0% { z-index: 2; transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+  45% { z-index: 2; transform: translate3d(-58%, -14px, 0) rotate(-7deg) scale(0.97); }
+  50% { z-index: 1; transform: translate3d(-58%, -10px, 0) rotate(-7deg) scale(0.96); }
+  100% { z-index: 1; transform: translate3d(0, 18px, 0) rotate(0deg) scale(0.92); }
 }
 
-@keyframes role-lift-b {
-  0%, 100% { transform: translateY(0) scale(1); }
-  50% { transform: translateY(-10px) scale(1.035); }
+@keyframes deck-in {
+  0% { z-index: 1; transform: translate3d(0, 18px, 0) scale(0.92); }
+  50% { z-index: 2; transform: translate3d(0, 8px, 0) scale(0.97); }
+  100% { z-index: 2; transform: translate3d(0, 0, 0) scale(1); }
 }
 
-/* a small teaser turn so visitors notice there is a second side */
-.role-flip:not(.lift-a):not(.lift-b) .role-face-front {
-  animation: role-peek 1.5s cubic-bezier(0.45, 0, 0.25, 1) 2.6s 2;
-}
+/* one-time nudge so visitors notice a second card */
+.role-deck.is-idle .deck-card.is-under { animation: deck-peek 1.6s var(--ease-out) 2.6s 2; }
 
-@keyframes role-peek {
-  0%, 100% { transform: perspective(1600px) rotateY(0deg); }
-  40% { transform: perspective(1600px) rotateY(-14deg); }
-  70% { transform: perspective(1600px) rotateY(3deg); }
+@keyframes deck-peek {
+  0%, 100% { transform: translate3d(0, 18px, 0) scale(0.92); }
+  45% { transform: translate3d(0, 28px, 0) scale(0.92); }
 }
 
 .upcoming-label-past span {
@@ -836,56 +1005,27 @@ h3 {
   letter-spacing: 0;
 }
 
-.flip-hint {
-  margin: 26px auto 0;
-  padding: 7px 14px 7px 10px;
-  border: 1px solid rgba(255, 255, 255, 0.6);
-  border-radius: 999px;
+/* minimal indicator: two tiny bars, like a stacked-card pager */
+.deck-dots {
+  margin-top: 14px;
   display: flex;
-  align-items: center;
-  gap: 10px;
-  background: rgba(255, 252, 246, 0.55);
-  -webkit-backdrop-filter: blur(14px) saturate(150%);
-  backdrop-filter: blur(14px) saturate(150%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 6px 18px rgba(21, 21, 21, 0.06);
-  color: var(--muted);
-  font: inherit;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  cursor: pointer;
-  transition: color 200ms ease, border-color 200ms ease, transform 200ms var(--ease-out);
+  justify-content: center;
+  gap: 6px;
 }
 
-.flip-hint:hover { color: var(--red); border-color: rgba(182, 47, 33, 0.3); transform: translateY(-1px); }
-.flip-hint:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; }
-
-.flip-hint-icon {
-  width: 34px;
-  height: 24px;
-  flex: none;
-  overflow: visible;
-  transition: transform 600ms var(--ease-out);
-}
-
-.flip-hint[aria-pressed='true'] .flip-hint-icon { transform: scaleX(-1); }
-
-.flip-hint-back { fill: rgba(182, 47, 33, 0.12); stroke: var(--red); stroke-width: 1.2; }
-.flip-hint-front { fill: var(--paper); stroke: var(--ink); stroke-width: 1.2; }
-.flip-hint-arrow { fill: none; stroke: var(--red); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
-
-.flip-hint-dots { display: inline-flex; gap: 4px; }
-
-.flip-hint-dots i {
-  width: 5px;
-  height: 5px;
+.deck-dots button {
+  width: 6px;
+  height: 6px;
+  padding: 0;
+  border: 0;
   border-radius: 999px;
-  background: var(--line);
-  transition: width 300ms var(--ease-out), background 300ms ease;
+  background: rgba(21, 21, 21, 0.18);
+  cursor: pointer;
+  transition: width 360ms var(--ease-out), background 300ms ease;
 }
 
-.flip-hint-dots i.is-active { width: 14px; background: var(--red); }
+.deck-dots button[aria-current='true'] { width: 18px; background: var(--red); }
+.deck-dots button:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; }
 
 .stat-strip {
   position: relative;
@@ -1745,9 +1885,25 @@ h3 {
   text-transform: uppercase;
 }
 
-.modal-link {
+.modal-actions {
   margin-top: 30px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
 }
+
+.copy-button {
+  border-color: rgba(21, 21, 21, 0.2);
+  border-radius: 999px;
+  background: rgba(255, 252, 246, 0.6);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  backdrop-filter: blur(12px) saturate(140%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  cursor: pointer;
+  font-family: var(--sans);
+}
+
+.copy-button:hover { color: var(--red); border-color: rgba(182, 47, 33, 0.35); }
 
 @keyframes backdrop-in {
   from { opacity: 0; }
@@ -2137,6 +2293,45 @@ h3 {
   font-size: 15px;
 }
 
+.copy-pill {
+  margin-top: 22px;
+  padding: 10px 16px 10px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  background: rgba(255, 252, 246, 0.55);
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  backdrop-filter: blur(14px) saturate(150%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 6px 18px rgba(21, 21, 21, 0.06);
+  color: var(--ink);
+  cursor: pointer;
+  font-family: var(--sans);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  transition: color 200ms ease, border-color 200ms ease, transform 200ms var(--ease-out);
+}
+
+.copy-pill span { color: var(--red); font-size: 13px; letter-spacing: 0; }
+.copy-pill:hover { color: var(--red); border-color: rgba(182, 47, 33, 0.3); transform: translateY(-1px); }
+.copy-pill:focus-visible,
+.copy-button:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; }
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 .contact-links {
   border-top: 1px solid var(--ink);
 }
@@ -2242,7 +2437,7 @@ footer {
   .nav-resume { background: var(--ink); color: var(--paper); }
   .hero-section { min-height: auto; grid-template-columns: 1fr; padding-top: 80px; }
   .hero-copy { max-width: 700px; }
-  .role-flip-wrap { max-width: 520px; }
+  .role-deck-wrap { max-width: 520px; }
   .practice-map { grid-template-columns: minmax(190px, 0.7fr) 150px minmax(0, 1.4fr); gap: 22px; }
   .practice-map figcaption { padding-right: 18px; }
   .practice-graphic { width: 138px; height: 138px; }
@@ -2373,6 +2568,7 @@ footer {
 }
 
 @media (prefers-reduced-transparency: reduce) {
+  .palette,
   .site-header,
   .upcoming-card,
   .practice-map,
@@ -2397,10 +2593,7 @@ footer {
     transition-duration: 0.01ms !important;
   }
   [data-reveal] { opacity: 1; transform: none; }
-  .role-face { transition-delay: 0s; }
-  .role-flip .role-face-front,
-  .role-flip.lift-a,
-  .role-flip.lift-b { animation: none !important; }
+  .role-deck .deck-card { animation: none !important; }
   .hero-line > span { transform: none; }
   .hero-rotator,
   .hero-domains li { opacity: 1; }

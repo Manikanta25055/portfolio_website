@@ -100,25 +100,73 @@ describe('EngineeringJournal interface enhancements', () => {
     expect(header.classList.contains('is-hidden')).toBe(false);
   });
 
-  test('flips the Goldman Sachs card to reveal the Boeing internship and PPO', () => {
-    const flip = container.querySelector('.role-flip');
-    const button = container.querySelector('.flip-hint');
+  test('shuffles the Goldman Sachs card under to reveal the Boeing internship and PPO', () => {
+    const deck = container.querySelector('.role-deck');
+    const goldman = container.querySelector('.deck-card-goldman');
+    const boeing = container.querySelector('.deck-card-boeing');
+    const dots = container.querySelectorAll('.deck-dots button');
 
-    expect(flip.classList.contains('is-flipped')).toBe(false);
-    expect(container.querySelector('.role-face-back').textContent).toContain('PPO secured');
-
-    act(() => {
-      button.click();
-    });
-
-    expect(flip.classList.contains('is-flipped')).toBe(true);
-    expect(button.getAttribute('aria-pressed')).toBe('true');
-    expect(container.querySelector('.role-face-back').getAttribute('aria-hidden')).toBe('false');
+    expect(goldman.classList.contains('is-top')).toBe(true);
+    expect(boeing.classList.contains('is-under')).toBe(true);
+    expect(boeing.textContent).toContain('PPO secured');
 
     act(() => {
-      flip.click();
+      deck.click();
     });
 
-    expect(flip.classList.contains('is-flipped')).toBe(false);
+    expect(boeing.classList.contains('is-top')).toBe(true);
+    expect(goldman.classList.contains('is-under')).toBe(true);
+    expect(dots[1].getAttribute('aria-current')).toBe('true');
+    expect(boeing.getAttribute('aria-hidden')).toBe('false');
+
+    act(() => {
+      dots[0].click();
+    });
+
+    expect(goldman.classList.contains('is-top')).toBe(true);
+  });
+
+  test('opens a project from a shareable #project link', () => {
+    act(() => root.unmount());
+    window.history.replaceState(null, '', '#project/mak8u');
+    root = createRoot(container);
+    act(() => {
+      root.render(<EngineeringJournal />);
+    });
+
+    expect(container.querySelector('.project-modal')).not.toBeNull();
+    expect(container.querySelector('#project-modal-title').textContent).toMatch(/MAK/);
+
+    act(() => {
+      container.querySelector('.modal-close').click();
+    });
+
+    expect(container.querySelector('.project-modal')).toBeNull();
+    expect(window.location.hash).toBe('');
+  });
+
+  test('opens the command palette with Ctrl+K and filters to a project', () => {
+    act(() => {
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true }));
+    });
+
+    const input = container.querySelector('.palette input');
+    expect(input).not.toBeNull();
+
+    act(() => {
+      const setValue = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+      setValue.call(input, 'MAK8u');
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+
+    const options = Array.from(container.querySelectorAll('.palette [role="option"]')).map((option) => option.textContent);
+    expect(options).toHaveLength(1);
+    expect(options[0]).toContain('MAK8u');
+
+    act(() => {
+      input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    });
+
+    expect(container.querySelector('.palette')).toBeNull();
   });
 });

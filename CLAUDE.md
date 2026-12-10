@@ -21,8 +21,8 @@ A single-page React 18 portfolio (Create React App, `react-scripts` 5). There is
 - `src/index.js` → `src/App.js` → `src/components/EngineeringJournal.js`. App only renders `<EngineeringJournal />`. There is no loading screen.
 - **`src/data/portfolio.js` holds all the content.** Edit it to change any text, numbers or links. Exports:
   - `PERSONAL`: name, contact details, `summary` and `summaryNote` (the hero paragraphs)
-  - `UPCOMING_ROLE`: role, company, `start`, `duration`, label (front of the hero flip card)
-  - `PAST_ROLE`: the Boeing internship and PPO shown on the back of the flip card (`RoleFlipCard`)
+  - `UPCOMING_ROLE`: role, company, `start`, `duration`, label (top card of the hero deck)
+  - `PAST_ROLE`: the Boeing internship and PPO, the lower card of the hero card deck (`RoleDeck`)
   - `HERO_FOCUS`: phrases cycled in the hero's "Building …" pill
   - `HERO_DOMAINS`: area chips under the hero text
   - `STATS`: the four-figure stat strip
@@ -33,6 +33,10 @@ A single-page React 18 portfolio (Create React App, `react-scripts` 5). There is
   - `useScrollProgress`, `useHeaderVisibility`: the header hides while scrolling down
   - `useScrollCue`
   - `useRotatingIndex`: the hero pill rotation; it stops under reduced motion
+  - `useCopy` / `copyText`: clipboard with a legacy fallback (copy email, copy project link)
+  - `CommandPalette` + `usePaletteShortcut`: ⌘K / Ctrl K quick navigation over sections, projects and actions; opened from the header search pill too
+  - `RoleDeck`: the stacked Goldman Sachs / Boeing cards in the hero that shuffle on click
+- Projects open from shareable links `/#project/<id>` (`projectFromHash`); opening a card sets the hash and closing clears it.
 - **`ProjectDiagrams.js`** draws an SVG schematic (400×200 viewBox) for each project:
   - Diagrams are built from the `Box`, `Arrow` and `WindowChrome` primitives and `dg-*` CSS classes.
   - The `DIAGRAMS` map is keyed by project `id`. A project with no entry renders no figure.
@@ -84,7 +88,7 @@ In practice:
 - Deployed on Vercel (`vercel.json`: security headers, SPA rewrite, résumé redirects).
 - Every PR gets a Vercel preview deployment. Merges to `main` deploy to production at veeramanikanta.in.
 - Static files are in `public/`: résumé PDF, `logos/`, `sitemap.xml`, `robots.txt`. Reference them through the `asset()` helper (`process.env.PUBLIC_URL`).
-- Page title and social meta tags are in `public/index.html`. Keep them in step with the role and headline.
+- Page title, social meta tags and the JSON-LD `Person` block are in `public/index.html`. Keep them in step with the role and headline. The link-preview image is `public/og-image.png` (1200×630); regenerate it when the headline or roles change.
 
 ## Workflow Rules
 

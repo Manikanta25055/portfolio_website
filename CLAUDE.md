@@ -84,7 +84,7 @@ In practice:
 - Deployed on Vercel (`vercel.json`: security headers, SPA rewrite, résumé redirects).
 - Every PR gets a Vercel preview deployment. Merges to `main` deploy to production at veeramanikanta.in.
 - Static files are in `public/`: résumé PDF, `logos/`, `sitemap.xml`, `robots.txt`. Reference them through the `asset()` helper (`process.env.PUBLIC_URL`).
-- Page title and social meta tags are in `public/index.html`. Keep them in step with the role and headline.
+- Page title, social meta tags and the JSON-LD `Person` block are in `public/index.html`. Keep them in step with the role and headline. The link-preview image is `public/og-image.png` (1200×630); regenerate it when the headline or roles change.
 
 ## Workflow Rules
 

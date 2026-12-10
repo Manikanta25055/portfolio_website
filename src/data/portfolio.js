@@ -22,7 +22,7 @@ export const UPCOMING_ROLE = {
   label: 'Upcoming',
 };
 
-// Shown on the back of the upcoming-role card (the user flips it).
+// The lower card of the hero deck; clicking the deck shuffles it to the top.
 export const PAST_ROLE = {
   role: 'Systems & Digital Engineering Intern',
   company: 'Boeing',

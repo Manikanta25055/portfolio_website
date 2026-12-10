@@ -277,40 +277,40 @@ function useRotatingIndex(length, interval = 2800) {
   return index;
 }
 
-function FlipHint() {
-  return (
-    <svg className="flip-hint-icon" viewBox="0 0 40 28" aria-hidden="true" focusable="false">
-      <rect className="flip-hint-back" x="13" y="3" width="17" height="21" rx="2.5" />
-      <rect className="flip-hint-front" x="6" y="6" width="17" height="21" rx="2.5" />
-      <path className="flip-hint-arrow" d="M25 4.5c5.2.4 9 3.6 9.5 8" />
-      <path className="flip-hint-arrow" d="M32.4 10.6l2.1 2.4 2-2.6" />
-    </svg>
-  );
-}
-
-function RoleFlipCard() {
-  const [flipped, setFlipped] = useState(false);
+function RoleDeck() {
+  const [top, setTop] = useState(0);
   const [touched, setTouched] = useState(false);
   const [logoFailed, setLogoFailed] = useState(false);
   const [pastLogoFailed, setPastLogoFailed] = useState(false);
 
-  const toggle = () => {
+  const show = (index) => {
+    if (index === top) return;
     setTouched(true);
-    setFlipped((value) => !value);
+    setTop(index);
+  };
+  const shuffle = () => show(top === 0 ? 1 : 0);
+
+  const cardClass = (index) => {
+    const isTop = index === top;
+    return [
+      'upcoming-card deck-card',
+      index === 0 ? 'deck-card-goldman' : 'deck-card-boeing',
+      isTop ? 'is-top' : 'is-under',
+      touched ? (isTop ? 'shuffle-in' : 'shuffle-out') : '',
+    ].filter(Boolean).join(' ');
   };
 
-  const flipClass = [
-    'role-flip',
-    flipped ? 'is-flipped' : '',
-    touched ? (flipped ? 'lift-a' : 'lift-b') : '',
-  ].filter(Boolean).join(' ');
+  const cards = [
+    { label: `Show ${UPCOMING_ROLE.company}` },
+    { label: `Show ${PAST_ROLE.company} internship` },
+  ];
 
   return (
-    <div className="role-flip-wrap" data-reveal>
-      <div className={flipClass} onClick={toggle}>
+    <div className="role-deck-wrap" data-reveal>
+      <div className={`role-deck ${touched ? '' : 'is-idle'}`} onClick={shuffle}>
         <aside
-          className="upcoming-card role-face role-face-front"
-          aria-hidden={flipped}
+          className={cardClass(0)}
+          aria-hidden={top !== 0}
           aria-label={`${UPCOMING_ROLE.label} ${UPCOMING_ROLE.role} at ${UPCOMING_ROLE.company}`}
         >
           <div className="upcoming-label"><span /> {UPCOMING_ROLE.label}</div>
@@ -339,8 +339,8 @@ function RoleFlipCard() {
         </aside>
 
         <aside
-          className="upcoming-card role-face role-face-back"
-          aria-hidden={!flipped}
+          className={cardClass(1)}
+          aria-hidden={top !== 1}
           aria-label={`${PAST_ROLE.label}: ${PAST_ROLE.role} at ${PAST_ROLE.company}, ${PAST_ROLE.period}. ${PAST_ROLE.offer}.`}
         >
           <div className="upcoming-label upcoming-label-past"><span /> {PAST_ROLE.label}</div>
@@ -368,22 +368,17 @@ function RoleFlipCard() {
         </aside>
       </div>
 
-      <button
-        type="button"
-        className="flip-hint"
-        onClick={toggle}
-        aria-pressed={flipped}
-        aria-label={flipped ? `Flip back to ${UPCOMING_ROLE.company}` : `Flip card to see ${PAST_ROLE.company} internship`}
-      >
-        <FlipHint />
-        <span className="flip-hint-text">
-          {flipped ? `Back to ${UPCOMING_ROLE.company}` : `Flip · ${PAST_ROLE.company} ${PAST_ROLE.term}`}
-        </span>
-        <span className="flip-hint-dots" aria-hidden="true">
-          <i className={flipped ? '' : 'is-active'} />
-          <i className={flipped ? 'is-active' : ''} />
-        </span>
-      </button>
+      <div className="deck-dots" role="group" aria-label="Role cards">
+        {cards.map((card, index) => (
+          <button
+            key={card.label}
+            type="button"
+            aria-label={card.label}
+            aria-current={index === top}
+            onClick={() => show(index)}
+          />
+        ))}
+      </div>
     </div>
   );
 }
@@ -433,7 +428,7 @@ function Hero() {
         </a>
       </div>
 
-      <RoleFlipCard />
+      <RoleDeck />
 
       <PracticeMap />
 

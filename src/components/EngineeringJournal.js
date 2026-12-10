@@ -11,6 +11,7 @@ import {
   SKILL_GROUPS,
   STATS,
   UPCOMING_ROLE,
+  PAST_ROLE,
   HERO_FOCUS,
   HERO_DOMAINS,
 } from '../data/portfolio';
@@ -276,8 +277,118 @@ function useRotatingIndex(length, interval = 2800) {
   return index;
 }
 
-function Hero() {
+function FlipHint() {
+  return (
+    <svg className="flip-hint-icon" viewBox="0 0 40 28" aria-hidden="true" focusable="false">
+      <rect className="flip-hint-back" x="13" y="3" width="17" height="21" rx="2.5" />
+      <rect className="flip-hint-front" x="6" y="6" width="17" height="21" rx="2.5" />
+      <path className="flip-hint-arrow" d="M25 4.5c5.2.4 9 3.6 9.5 8" />
+      <path className="flip-hint-arrow" d="M32.4 10.6l2.1 2.4 2-2.6" />
+    </svg>
+  );
+}
+
+function RoleFlipCard() {
+  const [flipped, setFlipped] = useState(false);
+  const [touched, setTouched] = useState(false);
   const [logoFailed, setLogoFailed] = useState(false);
+  const [pastLogoFailed, setPastLogoFailed] = useState(false);
+
+  const toggle = () => {
+    setTouched(true);
+    setFlipped((value) => !value);
+  };
+
+  const flipClass = [
+    'role-flip',
+    flipped ? 'is-flipped' : '',
+    touched ? (flipped ? 'lift-a' : 'lift-b') : '',
+  ].filter(Boolean).join(' ');
+
+  return (
+    <div className="role-flip-wrap" data-reveal>
+      <div className={flipClass} onClick={toggle}>
+        <aside
+          className="upcoming-card role-face role-face-front"
+          aria-hidden={flipped}
+          aria-label={`${UPCOMING_ROLE.label} ${UPCOMING_ROLE.role} at ${UPCOMING_ROLE.company}`}
+        >
+          <div className="upcoming-label"><span /> {UPCOMING_ROLE.label}</div>
+          <div className="upcoming-logo-wrap">
+            {logoFailed ? (
+              <span className="goldman-fallback" aria-label="Goldman Sachs">Goldman<br />Sachs</span>
+            ) : (
+              <img
+                src={goldmanSachsLogo}
+                alt="Goldman Sachs"
+                width="186"
+                height="78"
+                decoding="sync"
+                onError={() => setLogoFailed(true)}
+              />
+            )}
+          </div>
+          <div className="upcoming-role">{UPCOMING_ROLE.role}</div>
+          <div className="upcoming-company">@ {UPCOMING_ROLE.company}</div>
+          <div className="upcoming-dates">
+            <span>Starts {UPCOMING_ROLE.start}</span>
+            <span aria-hidden="true">·</span>
+            <span>{UPCOMING_ROLE.duration}</span>
+          </div>
+          <p>Joining Goldman Sachs with systems thinking, data analysis, and disciplined process improvement.</p>
+        </aside>
+
+        <aside
+          className="upcoming-card role-face role-face-back"
+          aria-hidden={!flipped}
+          aria-label={`${PAST_ROLE.label}: ${PAST_ROLE.role} at ${PAST_ROLE.company}, ${PAST_ROLE.period}. ${PAST_ROLE.offer}.`}
+        >
+          <div className="upcoming-label upcoming-label-past"><span /> {PAST_ROLE.label}</div>
+          <div className="upcoming-logo-wrap">
+            {pastLogoFailed ? (
+              <span className="boeing-fallback" aria-label="Boeing">BOEING</span>
+            ) : (
+              <img
+                src={asset(PAST_ROLE.logo)}
+                alt="Boeing"
+                width="186"
+                height="43"
+                decoding="async"
+                onError={() => setPastLogoFailed(true)}
+              />
+            )}
+          </div>
+          <div className="upcoming-role">{PAST_ROLE.role}</div>
+          <div className="upcoming-company">@ {PAST_ROLE.company} · {PAST_ROLE.term}</div>
+          <div className="role-back-meta">
+            <div className="upcoming-dates"><span>{PAST_ROLE.period}</span></div>
+            <div className="ppo-badge"><span aria-hidden="true">✓</span> {PAST_ROLE.offer}</div>
+          </div>
+          <p>{PAST_ROLE.note}</p>
+        </aside>
+      </div>
+
+      <button
+        type="button"
+        className="flip-hint"
+        onClick={toggle}
+        aria-pressed={flipped}
+        aria-label={flipped ? `Flip back to ${UPCOMING_ROLE.company}` : `Flip card to see ${PAST_ROLE.company} internship`}
+      >
+        <FlipHint />
+        <span className="flip-hint-text">
+          {flipped ? `Back to ${UPCOMING_ROLE.company}` : `Flip · ${PAST_ROLE.company} ${PAST_ROLE.term}`}
+        </span>
+        <span className="flip-hint-dots" aria-hidden="true">
+          <i className={flipped ? '' : 'is-active'} />
+          <i className={flipped ? 'is-active' : ''} />
+        </span>
+      </button>
+    </div>
+  );
+}
+
+function Hero() {
   const showScrollCue = useScrollCue();
   const focusIndex = useRotatingIndex(HERO_FOCUS.length);
 
@@ -322,31 +433,7 @@ function Hero() {
         </a>
       </div>
 
-      <aside className="upcoming-card" data-reveal aria-label={`${UPCOMING_ROLE.label} ${UPCOMING_ROLE.role} at ${UPCOMING_ROLE.company}`}>
-        <div className="upcoming-label"><span /> {UPCOMING_ROLE.label}</div>
-        <div className="upcoming-logo-wrap">
-          {logoFailed ? (
-            <span className="goldman-fallback" aria-label="Goldman Sachs">Goldman<br />Sachs</span>
-          ) : (
-            <img
-              src={goldmanSachsLogo}
-              alt="Goldman Sachs"
-              width="186"
-              height="78"
-              decoding="sync"
-              onError={() => setLogoFailed(true)}
-            />
-          )}
-        </div>
-        <div className="upcoming-role">{UPCOMING_ROLE.role}</div>
-        <div className="upcoming-company">@ {UPCOMING_ROLE.company}</div>
-        <div className="upcoming-dates">
-          <span>Starts {UPCOMING_ROLE.start}</span>
-          <span aria-hidden="true">·</span>
-          <span>{UPCOMING_ROLE.duration}</span>
-        </div>
-        <p>Joining Goldman Sachs with systems thinking, data analysis, and disciplined process improvement.</p>
-      </aside>
+      <RoleFlipCard />
 
       <PracticeMap />
 

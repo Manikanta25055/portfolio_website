@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import goldmanSachsLogo from '../assets/goldman-sachs.png';
 import ProjectIllustration from './ProjectDiagrams';
 import {
@@ -27,6 +27,59 @@ const NAV_ITEMS = [
 ];
 
 const asset = (path) => `${process.env.PUBLIC_URL}${path}`;
+
+const SITE_URL = `https://${PERSONAL.website}`;
+
+async function copyText(text) {
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch (error) {
+    // fall through to the legacy path
+  }
+  const field = document.createElement('textarea');
+  field.value = text;
+  field.setAttribute('readonly', '');
+  field.style.position = 'fixed';
+  field.style.opacity = '0';
+  document.body.appendChild(field);
+  field.select();
+  let copied = false;
+  try {
+    copied = document.execCommand('copy');
+  } catch (error) {
+    copied = false;
+  }
+  field.remove();
+  return copied;
+}
+
+function useCopy(resetAfter = 1800) {
+  const [copied, setCopied] = useState(false);
+  const timer = useRef(null);
+
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+
+  const copy = useCallback(async (text) => {
+    const ok = await copyText(text);
+    if (!ok) return;
+    setCopied(true);
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => setCopied(false), resetAfter);
+  }, [resetAfter]);
+
+  return [copied, copy];
+}
+
+const PROJECT_HASH = /^#project\/(.+)$/;
+
+function projectFromHash() {
+  const match = window.location.hash.match(PROJECT_HASH);
+  if (!match) return null;
+  return PROJECTS.find((project) => project.id === decodeURIComponent(match[1])) || null;
+}
 
 function useActiveSection() {
   const [active, setActive] = useState('home');
@@ -498,6 +551,7 @@ function PatentNote({ patent }) {
 }
 
 function ProjectModal({ project, figure, onClose }) {
+  const [linkCopied, copyLink] = useCopy();
   const closeRef = useRef(null);
   const modalRef = useRef(null);
 
@@ -571,9 +625,19 @@ function ProjectModal({ project, figure, onClose }) {
           <div className="tag-list">
             {project.stack.map((item) => <span key={item}>{item}</span>)}
           </div>
-          {project.link && (
-            <a className="button button-primary modal-link" href={project.link} target="_blank" rel="noreferrer">View repository <span aria-hidden="true">↗</span></a>
-          )}
+          <div className="modal-actions">
+            {project.link && (
+              <a className="button button-primary" href={project.link} target="_blank" rel="noreferrer">View repository <span aria-hidden="true">↗</span></a>
+            )}
+            <button
+              className="button copy-button"
+              type="button"
+              onClick={() => copyLink(`${SITE_URL}/#project/${project.id}`)}
+            >
+              {linkCopied ? 'Link copied' : 'Copy link'} <span aria-hidden="true">{linkCopied ? '✓' : '⧉'}</span>
+            </button>
+            <span className="visually-hidden" role="status">{linkCopied ? 'Link to this project copied' : ''}</span>
+          </div>
         </div>
       </div>
     </div>
@@ -582,6 +646,31 @@ function ProjectModal({ project, figure, onClose }) {
 
 function Projects() {
   const [selectedProject, setSelectedProject] = useState(null);
+
+  // Projects can be opened from a shareable link such as /#project/mak-8.
+  useEffect(() => {
+    const openFromHash = () => {
+      const project = projectFromHash();
+      if (!project) return;
+      setSelectedProject(project);
+      document.getElementById('projects')?.scrollIntoView?.({ block: 'start' });
+    };
+    openFromHash();
+    window.addEventListener('hashchange', openFromHash);
+    return () => window.removeEventListener('hashchange', openFromHash);
+  }, []);
+
+  const openProject = (project) => {
+    setSelectedProject(project);
+    window.history.replaceState(null, '', `#project/${project.id}`);
+  };
+
+  const closeProject = useCallback(() => {
+    setSelectedProject(null);
+    if (PROJECT_HASH.test(window.location.hash)) {
+      window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}`);
+    }
+  }, []);
 
   return (
     <section id="projects" className="content-section">
@@ -594,7 +683,7 @@ function Projects() {
 
       <div className="project-grid">
         {PROJECTS.map((project, index) => (
-          <button className="project-card" type="button" key={project.id} onClick={() => setSelectedProject(project)} data-reveal>
+          <button className="project-card" type="button" key={project.id} onClick={() => openProject(project)} data-reveal>
             <div className="project-card-top">
               <span>P/{String(index + 1).padStart(2, '0')}</span>
               <time>{project.period}</time>
@@ -619,7 +708,7 @@ function Projects() {
         <ProjectModal
           project={selectedProject}
           figure={PROJECTS.indexOf(selectedProject) + 1}
-          onClose={() => setSelectedProject(null)}
+          onClose={closeProject}
         />
       )}
     </section>
@@ -757,6 +846,8 @@ function Research() {
 }
 
 function Contact() {
+  const [emailCopied, copyEmail] = useCopy();
+
   return (
     <section id="contact" className="contact-section" data-reveal>
       <span className="section-index">06 / Contact</span>
@@ -764,6 +855,11 @@ function Contact() {
         <div>
           <h2>Let’s build something<br /><em>that has to work.</em></h2>
           <p>For engineering, systems, operations, and research conversations.</p>
+          <button className="copy-pill" type="button" onClick={() => copyEmail(PERSONAL.email)}>
+            <span aria-hidden="true">{emailCopied ? '✓' : '⧉'}</span>
+            {emailCopied ? 'Email copied' : 'Copy email address'}
+          </button>
+          <span className="visually-hidden" role="status">{emailCopied ? 'Email address copied' : ''}</span>
         </div>
         <div className="contact-links">
           <a href={`mailto:${PERSONAL.email}`}><span>Email</span><strong>{PERSONAL.email}</strong><i>↗</i></a>

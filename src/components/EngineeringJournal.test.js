@@ -125,4 +125,23 @@ describe('EngineeringJournal interface enhancements', () => {
 
     expect(goldman.classList.contains('is-top')).toBe(true);
   });
+
+  test('opens a project from a shareable #project link', () => {
+    act(() => root.unmount());
+    window.history.replaceState(null, '', '#project/mak8u');
+    root = createRoot(container);
+    act(() => {
+      root.render(<EngineeringJournal />);
+    });
+
+    expect(container.querySelector('.project-modal')).not.toBeNull();
+    expect(container.querySelector('#project-modal-title').textContent).toMatch(/MAK/);
+
+    act(() => {
+      container.querySelector('.modal-close').click();
+    });
+
+    expect(container.querySelector('.project-modal')).toBeNull();
+    expect(window.location.hash).toBe('');
+  });
 });

@@ -144,4 +144,29 @@ describe('EngineeringJournal interface enhancements', () => {
     expect(container.querySelector('.project-modal')).toBeNull();
     expect(window.location.hash).toBe('');
   });
+
+  test('opens the command palette with Ctrl+K and filters to a project', () => {
+    act(() => {
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true }));
+    });
+
+    const input = container.querySelector('.palette input');
+    expect(input).not.toBeNull();
+
+    act(() => {
+      const setValue = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+      setValue.call(input, 'MAK8u');
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+
+    const options = Array.from(container.querySelectorAll('.palette [role="option"]')).map((option) => option.textContent);
+    expect(options).toHaveLength(1);
+    expect(options[0]).toContain('MAK8u');
+
+    act(() => {
+      input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    });
+
+    expect(container.querySelector('.palette')).toBeNull();
+  });
 });

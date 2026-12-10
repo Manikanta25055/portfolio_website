@@ -33,6 +33,10 @@ A single-page React 18 portfolio (Create React App, `react-scripts` 5). There is
   - `useScrollProgress`, `useHeaderVisibility`: the header hides while scrolling down
   - `useScrollCue`
   - `useRotatingIndex`: the hero pill rotation; it stops under reduced motion
+  - `useCopy` / `copyText`: clipboard with a legacy fallback (copy email, copy project link)
+  - `CommandPalette` + `usePaletteShortcut`: ⌘K / Ctrl K quick navigation over sections, projects and actions; opened from the header search pill too
+  - `RoleDeck`: the stacked Goldman Sachs / Boeing cards in the hero that shuffle on click
+- Projects open from shareable links `/#project/<id>` (`projectFromHash`); opening a card sets the hash and closing clears it.
 - **`ProjectDiagrams.js`** draws an SVG schematic (400×200 viewBox) for each project:
   - Diagrams are built from the `Box`, `Arrow` and `WindowChrome` primitives and `dg-*` CSS classes.
   - The `DIAGRAMS` map is keyed by project `id`. A project with no entry renders no figure.

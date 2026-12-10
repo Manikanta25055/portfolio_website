@@ -192,7 +192,175 @@ function useHeaderVisibility(menuOpen) {
   return hidden;
 }
 
-function Header({ active, onNavigate }) {
+const IS_MAC = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent || '');
+const PALETTE_SHORTCUT = IS_MAC ? '⌘K' : 'Ctrl K';
+
+function buildPaletteItems(copyEmail) {
+  const scrollTo = (id) => document.getElementById(id)?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+  const openUrl = (url) => window.open(url, '_blank', 'noopener,noreferrer');
+
+  return [
+    ...NAV_ITEMS.map((item) => ({
+      id: `section-${item.id}`,
+      group: 'Sections',
+      label: item.label,
+      run: () => scrollTo(item.id),
+    })),
+    ...PROJECTS.map((project) => ({
+      id: `project-${project.id}`,
+      group: 'Projects',
+      label: project.title,
+      hint: project.subtitle,
+      run: () => {
+        window.location.hash = `project/${project.id}`;
+      },
+    })),
+    { id: 'action-email', group: 'Actions', label: 'Copy email address', hint: PERSONAL.email, run: () => copyEmail(PERSONAL.email) },
+    { id: 'action-mail', group: 'Actions', label: 'Write an email', hint: 'Opens your mail app', run: () => { window.location.href = `mailto:${PERSONAL.email}`; } },
+    { id: 'action-resume', group: 'Actions', label: 'Open résumé (PDF)', run: () => openUrl(asset('/Gonugondla_Veera_Manikanta_Resume.pdf')) },
+    { id: 'action-github', group: 'Actions', label: 'GitHub', hint: '@Manikanta25055', run: () => openUrl(`https://${PERSONAL.github}`) },
+    { id: 'action-linkedin', group: 'Actions', label: 'LinkedIn', run: () => openUrl(`https://${PERSONAL.linkedin}`) },
+  ];
+}
+
+function CommandPalette({ open, onClose }) {
+  const [query, setQuery] = useState('');
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [, copyEmail] = useCopy();
+  const inputRef = useRef(null);
+  const listRef = useRef(null);
+  const items = useRef(null);
+  if (!items.current) items.current = buildPaletteItems(copyEmail);
+
+  const needle = query.trim().toLowerCase();
+  const results = needle
+    ? items.current.filter((item) => `${item.group} ${item.label} ${item.hint || ''}`.toLowerCase().includes(needle))
+    : items.current;
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const previouslyFocused = document.activeElement;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    setQuery('');
+    setActiveIndex(0);
+    inputRef.current?.focus();
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      previouslyFocused?.focus?.();
+    };
+  }, [open]);
+
+  useEffect(() => {
+    listRef.current?.querySelector('[aria-selected="true"]')?.scrollIntoView?.({ block: 'nearest' });
+  }, [activeIndex]);
+
+  if (!open) return null;
+
+  const run = (item) => {
+    if (!item) return;
+    onClose();
+    // let the palette close (and restore scrolling) before acting
+    window.setTimeout(item.run, 0);
+  };
+
+  const onKeyDown = (event) => {
+    if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      setActiveIndex((index) => (results.length ? (index + 1) % results.length : 0));
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      setActiveIndex((index) => (results.length ? (index - 1 + results.length) % results.length : 0));
+    } else if (event.key === 'Enter') {
+      event.preventDefault();
+      run(results[activeIndex]);
+    } else if (event.key === 'Escape' || event.key === 'Tab') {
+      event.preventDefault();
+      onClose();
+    }
+  };
+
+  let lastGroup = null;
+
+  return (
+    <div className="palette-backdrop" role="presentation" onMouseDown={onClose}>
+      <div
+        className="palette"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Quick navigation"
+        onMouseDown={(event) => event.stopPropagation()}
+      >
+        <div className="palette-search">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4 4" /></svg>
+          <input
+            ref={inputRef}
+            type="text"
+            value={query}
+            placeholder="Jump to a section, project or action…"
+            aria-label="Search the site"
+            role="combobox"
+            aria-expanded="true"
+            aria-controls="palette-list"
+            aria-activedescendant={results[activeIndex] ? `palette-${results[activeIndex].id}` : undefined}
+            autoComplete="off"
+            spellCheck="false"
+            onChange={(event) => {
+              setQuery(event.target.value);
+              setActiveIndex(0);
+            }}
+            onKeyDown={onKeyDown}
+          />
+          <kbd>Esc</kbd>
+        </div>
+        <ul id="palette-list" ref={listRef} className="palette-list" role="listbox" aria-label="Results">
+          {results.length === 0 && <li className="palette-empty" role="presentation">No matches</li>}
+          {results.map((item, index) => {
+            const header = item.group !== lastGroup ? item.group : null;
+            lastGroup = item.group;
+            return (
+              <React.Fragment key={item.id}>
+                {header && <li className="palette-group" role="presentation">{header}</li>}
+                <li
+                  id={`palette-${item.id}`}
+                  role="option"
+                  aria-selected={index === activeIndex}
+                  className={index === activeIndex ? 'is-active' : ''}
+                  onMouseMove={() => setActiveIndex(index)}
+                  onClick={() => run(item)}
+                >
+                  <span>{item.label}</span>
+                  {item.hint && <small>{item.hint}</small>}
+                  <i aria-hidden="true">↵</i>
+                </li>
+              </React.Fragment>
+            );
+          })}
+        </ul>
+        <div className="palette-footer" aria-hidden="true">
+          <span><kbd>↑</kbd><kbd>↓</kbd> move</span>
+          <span><kbd>↵</kbd> open</span>
+          <span><kbd>{PALETTE_SHORTCUT}</kbd> toggle</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function usePaletteShortcut(setOpen) {
+  useEffect(() => {
+    const onKeyDown = (event) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        setOpen((value) => !value);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [setOpen]);
+}
+
+function Header({ active, onNavigate, onOpenPalette }) {
   const [open, setOpen] = useState(false);
   const scrollProgress = useScrollProgress();
   const hidden = useHeaderVisibility(open);
@@ -241,6 +409,10 @@ function Header({ active, onNavigate }) {
         </nav>
 
         <div className="header-controls">
+          <button className="palette-trigger" type="button" onClick={onOpenPalette} aria-label={`Quick navigation (${PALETTE_SHORTCUT})`}>
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4 4" /></svg>
+            <kbd aria-hidden="true">{PALETTE_SHORTCUT}</kbd>
+          </button>
           <button
             className="menu-toggle"
             type="button"
@@ -878,7 +1050,10 @@ function Contact() {
 
 export default function EngineeringJournal() {
   const [active, setActive] = useActiveSection();
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const closePalette = useCallback(() => setPaletteOpen(false), []);
   useReveal();
+  usePaletteShortcut(setPaletteOpen);
 
   useEffect(() => {
     delete document.documentElement.dataset.theme;
@@ -888,7 +1063,8 @@ export default function EngineeringJournal() {
   return (
     <div className="portfolio-shell">
       <a className="skip-link" href="#main-content">Skip to content</a>
-      <Header active={active} onNavigate={setActive} />
+      <Header active={active} onNavigate={setActive} onOpenPalette={() => setPaletteOpen(true)} />
+      <CommandPalette open={paletteOpen} onClose={closePalette} />
       <main id="main-content">
         <Hero />
         <Experience />

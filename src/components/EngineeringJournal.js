@@ -609,7 +609,7 @@ function SignalPath() {
   return (
     <section className="signal-path" data-reveal aria-labelledby="signal-path-title">
       <header className="signal-head">
-        <span>Signal path</span>
+        <span className="signal-eyebrow">Signal path</span>
         <h2 id="signal-path-title">From a clock edge to a business decision.</h2>
         <p>Four layers I have built and measured, each running live below. Open one to see the work behind it.</p>
         <span className="hand-note" aria-hidden="true">they're running live <HandIcon name="arrow" /></span>

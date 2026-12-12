@@ -1058,7 +1058,7 @@ h3 {
   margin-bottom: 26px;
 }
 
-.signal-head span {
+.signal-eyebrow {
   display: block;
   margin-bottom: 8px;
   color: var(--red);
@@ -1242,6 +1242,9 @@ h3 {
 
 .hand-note {
   position: absolute;
+  letter-spacing: 0;
+  text-transform: none;
+  pointer-events: none;
   top: 34px;
   right: 34px;
   display: inline-flex;
@@ -1260,6 +1263,10 @@ h3 {
 
 @media (max-width: 1080px) {
   .hand-note { display: none; }
+}
+
+@media (max-width: 420px) {
+  .signal-stage button { grid-template-columns: 92px minmax(0, 1fr); column-gap: 12px; padding: 12px; }
 }
 
 /* live glyphs */
@@ -2832,6 +2839,9 @@ footer {
   .signal-stage button { display: grid; grid-template-columns: 120px minmax(0, 1fr); column-gap: 14px; align-items: start; }
   .signal-glyph { grid-row: 1 / span 6; margin-bottom: 0; }
   .signal-open { padding-top: 8px; }
+  .signal-metric,
+  .signal-open { justify-self: start; }
+  .signal-metric { line-height: 1.5; }
   .stat-strip { grid-template-columns: repeat(2, 1fr); }
   .stat-item { padding: 18px 15px; }
   .stat-item:nth-child(2) { border-right: 0; }

@@ -338,6 +338,7 @@ function SmartFactory() {
     const col = row ? index - 7 : index;
     return { index, x: (row ? 32 : 16) + col * 32, y: row ? 100 : 40 };
   });
+  const beat = (index) => `${-((index * 0.37) % 2.6).toFixed(2)}s`;
   return (
     <>
       <text className="dg-sub dg-start" x="16" y="24" dy="0.35em">13 MACHINES · SHOP FLOOR</text>
@@ -345,23 +346,33 @@ function SmartFactory() {
         <g key={index}>
           <rect className="dg-box" x={x} y={y} width="24" height="28" rx="2" />
           <path className="dg-rule" d={`M${x + 4} ${y + 18}H${x + 20}`} />
-          <circle className={index === 9 ? 'dg-led-alert dg-pulse' : 'dg-led'} cx={x + 17} cy={y + 7} r="2.6" />
+          {index !== 9 && (
+            <rect className="dg-cycle" x={x + 4} y={y + 17} width="16" height="2" rx="1" style={{ '--delay': beat(index) }} />
+          )}
+          {index === 9
+            ? <circle className="dg-led-alert dg-pulse" cx={x + 17} cy={y + 7} r="2.6" />
+            : <Led cx={x + 17} cy={y + 7} r={2.6} dur={2.6} delay={-((index * 0.37) % 2.6)} />}
           <path className="dg-wire dg-thin" d={`M${x + 12} ${y + 28}V${y + 38}`} />
         </g>
       ))}
+      <circle className="dg-alert-ring" cx="113" cy="107" r="2.6" style={{ '--dur': '2.4s' }} />
       <path className="dg-bus" d="M28 78H248M44 138H248M248 78V138" />
-      <Arrow x1={248} y1={108} x2={268} y2={108} flow />
+      <Stream x1={28} y1={78} x2={248} y2={78} count={3} dur={3} r={2} />
+      <Stream x1={44} y1={138} x2={248} y2={138} count={3} dur={3} r={2} variant="navy" />
+      <Arrow x1={248} y1={108} x2={268} y2={108} />
+      <Stream x1={249} y1={108} x2={266} y2={108} count={2} dur={0.8} />
 
       <WindowChrome x={268} y={24} w={122} h={152} title="SUPERVISOR VIEW" />
       {machines.map(({ index }) => (
         <rect
           key={index}
-          className={index === 9 ? 'dg-tile dg-tile-alert' : 'dg-tile'}
+          className={index === 9 ? 'dg-tile dg-tile-alert dg-pulse' : 'dg-tile dg-tile-live'}
           x={280 + (index % 5) * 20}
           y={48 + Math.floor(index / 5) * 17}
           width="16"
           height="12"
           rx="1"
+          style={{ '--delay': beat(index) }}
         />
       ))}
       <text className="dg-value" x="329" y="126" dy="0.35em">−89%</text>

@@ -42,6 +42,8 @@ A single-page React 18 portfolio (Create React App, `react-scripts` 5). There is
 - **`ProjectDiagrams.js`** draws an SVG schematic (400×200 viewBox) for each project:
   - Diagrams are built from the `Box`, `Arrow` and `WindowChrome` primitives and `dg-*` CSS classes.
   - The `DIAGRAMS` map is keyed by project `id`. A project with no entry renders no figure.
+  - Every diagram is live. Use the motion primitives `Packet` (one dot or frame moving from x1,y1 to x2,y2), `Stream` (evenly spaced packets) and `Led` (blinks at a rate). Use the classes `dg-draw` (with `pathLength="1"`), `dg-playhead`, `dg-meter`, `dg-stage-token` (steps through pipeline cells), `dg-flash`, `dg-eq` and `dg-alert-ring`. Timing goes through `--dur`, `--delay`, `--dx`, `--steps`.
+  - Figures animate only while on screen (`useOnScreen` adds `.is-live`). Reduced motion stops them all.
 
 **Section order (DOM and nav):** Home (Hero + role card deck + SignalPath + stat strip) → Experience → Projects → Skills → Education → Research → Contact.
 
@@ -72,7 +74,8 @@ A single-page React 18 portfolio (Create React App, `react-scripts` 5). There is
 - Animations are plain CSS keyframes and transitions, with no JS animation library:
   - scroll reveal via `[data-reveal]` / `.is-visible`
   - hero line-rise, accent sheen and rotating word
-  - diagram dash/pulse
+  - diagram packets, LEDs, drawing traces, pipeline steps (see Projects)
+  - signal-path glyphs (`sg-*`)
   - modal-in
 - Every animation must be disabled in the `@media (prefers-reduced-motion: reduce)` block. `prefers-contrast` and `prefers-reduced-transparency` are handled there too.
 

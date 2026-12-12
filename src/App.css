@@ -1814,6 +1814,25 @@ h3 {
   100% { transform: scaleY(var(--from)); }
 }
 
+.dg-cycle {
+  fill: var(--green);
+  transform-box: fill-box;
+  transform-origin: left;
+  animation: dg-cycle 2.6s linear var(--delay, 0s) infinite;
+}
+
+@keyframes dg-cycle {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+.dg-tile-live { animation: dg-tile 2.6s steps(1, end) var(--delay, 0s) infinite; }
+
+@keyframes dg-tile {
+  0% { fill: rgba(23, 107, 74, 0.55); }
+  15% { fill: rgba(23, 107, 74, 0.28); }
+}
+
 .dg-level { fill: none; stroke: var(--ink); stroke-width: 0.6; stroke-dasharray: 2 2; opacity: 0.5; }
 
 .dg-playhead-wide { animation-name: dg-playhead-wide; }
@@ -2907,7 +2926,9 @@ footer {
   .signal-stages::after,
   .signal-glyph svg *,
   .project-illustration svg * { animation: none !important; }
-  .sg-trend { stroke-dashoffset: 0; }
+  .sg-trend,
+  .dg-draw { stroke-dashoffset: 0; }
+  .dg-playhead { display: none; }
   .sg-forecast,
   .sg-forecast-dot,
   .sg-detect { opacity: 1; }

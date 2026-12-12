@@ -71,24 +71,26 @@ function Mak8u() {
   return (
     <>
       <Box x={160} y={8} w={80} h={30} label="MMCM" sub="2:1 RATIO" variant="ink" />
-      <path className="dg-wire dg-clock" d="M180 38V48H76V60M220 38V48H324V60" />
+      <path className="dg-wire dg-clock dg-clock-live" d="M180 38V48H76V60M220 38V48H324V60" />
       <text className="dg-note" x="118" y="43">50 MHz</text>
       <text className="dg-note" x="282" y="43">100 MHz</text>
 
       <Box x={12} y={60} w={128} h={62} label="CORE A · 5-STAGE" labelY={72} />
       {[0, 1, 2, 3, 4].map((stage) => (
-        <g key={stage}>
-          <rect className="dg-cell" x={22 + stage * 22.5} y={86} width="18" height="24" />
-          <text className="dg-sub" x={31 + stage * 22.5} y="98" dy="0.35em">{stage + 1}</text>
-        </g>
+        <rect key={stage} className="dg-cell" x={22 + stage * 22.5} y={86} width="18" height="24" />
+      ))}
+      <rect className="dg-stage-token" x="22" y="86" width="18" height="24" style={{ '--steps': 5, '--dx': '112.5px', '--dur': '2.5s' }} />
+      {[0, 1, 2, 3, 4].map((stage) => (
+        <text key={stage} className="dg-sub" x={31 + stage * 22.5} y="98" dy="0.35em">{['IF', 'ID', 'EX', 'MEM', 'WB'][stage]}</text>
       ))}
 
       <Box x={260} y={60} w={128} h={62} label="CORE B · 7-STAGE" labelY={72} />
       {[0, 1, 2, 3, 4, 5, 6].map((stage) => (
-        <g key={stage}>
-          <rect className="dg-cell" x={270 + stage * 16} y={86} width="12" height="24" />
-          <text className="dg-sub" x={276 + stage * 16} y="98" dy="0.35em">{stage + 1}</text>
-        </g>
+        <rect key={stage} className="dg-cell" x={270 + stage * 16} y={86} width="12" height="24" />
+      ))}
+      <rect className="dg-stage-token" x="270" y="86" width="12" height="24" style={{ '--steps': 7, '--dx': '112px', '--dur': '1.75s' }} />
+      {[0, 1, 2, 3, 4, 5, 6].map((stage) => (
+        <text key={stage} className="dg-sub" x={276 + stage * 16} y="98" dy="0.35em">{stage + 1}</text>
       ))}
 
       <Box x={164} y={58} w={72} h={66} variant="accent" label="INTER-CORE" labelY={70} />
@@ -97,16 +99,22 @@ function Mak8u() {
       <text className="dg-sub" x="200" y="110" dy="0.35em">BARRIERS</text>
       <Arrow x1={140} y1={91} x2={164} y2={91} both />
       <Arrow x1={236} y1={91} x2={260} y2={91} both />
+      <Packet x1={141} y1={88} x2={163} y2={88} dur={1.25} r={1.8} />
+      <Packet x1={259} y1={94} x2={237} y2={94} dur={0.875} delay={-0.4} r={1.8} variant="navy" />
+      <Packet x1={237} y1={88} x2={259} y2={88} dur={1.25} delay={-0.6} r={1.8} />
 
       <path className="dg-wire" d="M76 122V146M324 122V146M200 124V128M200 142V146" />
       <Box x={164} y={128} w={72} h={14} label="LOCK ARBITER" variant="paper" />
+      <Led cx={230} cy={135} r={1.8} dur={0.875} variant="hot" />
       <path className="dg-bus" d="M44 146H356" />
+      <Packet x1={44} y1={146} x2={356} y2={146} dur={3.5} r={2.6} />
       {peripherals.map((name, index) => {
         const x = 21 + index * 52;
         return (
           <g key={name}>
             <path className="dg-wire" d={`M${x + 23} 146V158`} />
             <Box x={x} y={158} w={46} h={22} label={name} />
+            <rect className="dg-flash" x={x} y={158} width="46" height="22" rx="2" style={{ '--delay': `${(index * 52 + 2) / 312 * 3.5}s`, '--dur': '3.5s' }} />
           </g>
         );
       })}

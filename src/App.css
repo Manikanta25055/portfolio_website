@@ -1719,6 +1719,32 @@ h3 {
 
 .dg-trace-ghost { stroke: var(--line); }
 
+.dg-clock-live { animation: dg-dash 1.2s linear infinite; }
+
+.dg-stage-token {
+  fill: rgba(182, 47, 33, 0.22);
+  stroke: var(--red);
+  stroke-width: 1;
+  animation: dg-step var(--dur, 2s) steps(var(--steps, 5), end) infinite;
+}
+
+@keyframes dg-step {
+  from { transform: translateX(0); }
+  to { transform: translateX(var(--dx)); }
+}
+
+.dg-flash {
+  fill: var(--red);
+  opacity: 0;
+  pointer-events: none;
+  animation: dg-flash var(--dur, 3s) ease-out var(--delay, 0s) infinite;
+}
+
+@keyframes dg-flash {
+  0% { opacity: 0.32; }
+  22%, 100% { opacity: 0; }
+}
+
 .dg-playhead {
   fill: none;
   stroke: var(--red);

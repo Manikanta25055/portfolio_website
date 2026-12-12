@@ -172,33 +172,46 @@ function Garuda() {
 }
 
 function Breadth() {
+  const vitals = 'M24 84h10l3-3 3 3h6l3-14 4 24 3-10h8l3-3 3 3h6l3-14 4 24 3-10h6';
+  const motion = 'M24 144h14l3-2 3 3 3-2h10l3-26 3 36 3-12h6l3-2 3 2h14';
   return (
     <>
       <rect className="dg-box" x="14" y="28" width="90" height="144" rx="12" />
       <text className="dg-label" x="59" y="42" dy="0.35em">WEARABLE</text>
       <text className="dg-sub dg-start" x="24" y="60" dy="0.35em">VITALS</text>
-      <path className="dg-trace" d="M24 84h10l3-3 3 3h6l3-14 4 24 3-10h8l3-3 3 3h6l3-14 4 24 3-10h6" />
+      <Led cx={92} cy={60} r={1.8} dur={0.8} variant="hot" />
+      <path className="dg-trace dg-trace-ghost" d={vitals} />
+      <path className="dg-trace dg-draw" pathLength="1" d={vitals} style={{ '--dur': '2.4s' }} />
       <text className="dg-sub dg-start" x="24" y="110" dy="0.35em">MOTION</text>
-      <path className="dg-trace dg-trace-alert" d="M24 144h14l3-2 3 3 3-2h10l3-26 3 36 3-12h6l3-2 3 2h14" />
-      <text className="dg-note dg-start" x="64" y="122" dy="0.35em">FALL</text>
-      <Arrow x1={104} y1={100} x2={122} y2={100} flow />
+      <path className="dg-trace dg-trace-ghost" d={motion} />
+      <path className="dg-trace dg-trace-alert dg-draw" pathLength="1" d={motion} style={{ '--dur': '4.8s' }} />
+      <text className="dg-note dg-start dg-fall" x="64" y="122" dy="0.35em">FALL</text>
+      <Arrow x1={104} y1={100} x2={122} y2={100} />
+      <Stream x1={105} y1={100} x2={120} y2={100} count={2} dur={0.8} />
 
       <Box x={122} y={40} w={100} h={40} label="DSP · FUSION" sub="MULTI-MODAL" />
       <path className="dg-wire" d="M172 80V100" />
-      <Box x={122} y={100} w={100} h={50} label="RANDOM FOREST" sub="104 FEATURES" variant="accent" />
+      <Packet x1={172} y1={80} x2={172} y2={100} dur={0.8} r={1.8} />
+      <Box x={122} y={100} w={100} h={50} label="RANDOM FOREST" sub="104 FEATURES" variant="accent" labelY={112} />
+      {[0, 1, 2, 3, 4, 5, 6].map((bar) => (
+        <rect key={bar} className="dg-eq" x={137 + bar * 10} y="136" width="6" height="5" rx="1" style={{ '--delay': `${-bar * 0.13}s` }} />
+      ))}
       <text className="dg-sub" x="172" y="162" dy="0.35em">ON-DEVICE</text>
-      <Arrow x1={222} y1={112} x2={250} y2={112} flow />
+      <Arrow x1={222} y1={112} x2={250} y2={112} />
+      <Stream x1={224} y1={112} x2={248} y2={112} count={2} dur={1.2} variant="navy" />
       <text className="dg-note" x="236" y="104">MQTT</text>
 
       <WindowChrome x={250} y={22} w={140} h={156} title="FLOOR PLAN" />
       <rect className="dg-room" x="260" y="44" width="120" height="96" />
       <path className="dg-room" d="M300 44V74M300 84V100M340 44V60M340 70V100M260 100H290M300 100H350M360 100H380M320 100V140" />
-      <circle className="dg-led" cx="280" cy="70" r="3.5" />
-      <circle className="dg-led" cx="320" cy="84" r="3.5" />
-      <circle className="dg-led" cx="290" cy="122" r="3.5" />
-      <circle className="dg-led" cx="352" cy="122" r="3.5" />
+      <Led cx={280} cy={70} r={3.5} dur={3.2} />
+      <Led cx={320} cy={84} r={3.5} dur={3.2} delay={-0.8} />
+      <Led cx={290} cy={122} r={3.5} dur={3.2} delay={-1.6} />
+      <Led cx={352} cy={122} r={3.5} dur={3.2} delay={-2.4} />
       <circle className="dg-led-alert dg-pulse" cx="360" cy="78" r="3.5" />
+      <circle className="dg-alert-ring" cx="360" cy="78" r="3.5" style={{ '--dur': '4.8s', '--delay': '1.1s' }} />
       <Box x={260} y={148} w={120} h={20} label="LOCAL RAG ASSISTANT" variant="paper" />
+      <rect className="dg-caret" x="372" y="154" width="1.4" height="8" />
     </>
   );
 }

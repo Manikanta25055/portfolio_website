@@ -1778,7 +1778,7 @@ h3 {
   stroke-width: 0.8;
   transform-box: fill-box;
   transform-origin: center;
-  animation: dg-ring 3s ease-out infinite;
+  animation: dg-ring var(--dur, 3s) ease-out var(--delay, 0s) infinite;
 }
 
 @keyframes dg-ring {
@@ -1788,6 +1788,16 @@ h3 {
 }
 
 .dg-cross-live { animation: dg-pulse 1.6s ease-in-out infinite; }
+
+.dg-fall { animation: dg-fall 4.8s steps(1, end) infinite; }
+
+@keyframes dg-fall {
+  0% { opacity: 0.15; }
+  50% { opacity: 1; }
+  92% { opacity: 0.15; }
+}
+
+.dg-caret { fill: var(--ink); animation: dg-blink 1s steps(1, end) infinite; }
 
 .dg-stage-token {
   fill: rgba(182, 47, 33, 0.22);

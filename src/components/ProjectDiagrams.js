@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
 // Technical schematics for each project, drawn on a 400 x 200 canvas.
 
@@ -39,6 +39,31 @@ function WindowChrome({ x, y, w, h, title }) {
       {title && <text className="dg-sub" x={x + w / 2 + 10} y={y + 6.5} dy="0.35em">{title}</text>}
     </g>
   );
+}
+
+// A data packet travelling in a straight line from (x1, y1) to (x2, y2).
+function Packet({ x1, y1, x2, y2, dur = 1.6, delay = 0, r = 2.3, variant }) {
+  return (
+    <circle
+      className={`dg-packet${variant ? ` dg-packet-${variant}` : ''}`}
+      cx={x1}
+      cy={y1}
+      r={r}
+      style={{ '--dx': `${x2 - x1}px`, '--dy': `${y2 - y1}px`, '--dur': `${dur}s`, '--delay': `${delay}s` }}
+    />
+  );
+}
+
+// A stream of evenly spaced packets on one wire.
+function Stream({ count = 3, dur = 1.6, ...wire }) {
+  return Array.from({ length: count }, (_, index) => (
+    <Packet key={index} {...wire} dur={dur} delay={-(dur / count) * index} />
+  ));
+}
+
+// A status LED that blinks at a set rate.
+function Led({ cx, cy, r = 2.4, dur = 1, delay = 0, variant = 'ok' }) {
+  return <circle className={`dg-blink dg-blink-${variant}`} cx={cx} cy={cy} r={r} style={{ '--dur': `${dur}s`, '--delay': `${delay}s` }} />;
 }
 
 function Mak8u() {
@@ -279,14 +304,20 @@ function EvPil() {
       <WindowChrome x={10} y={14} w={150} h={172} title="HOST · VEHICLE SIM" />
       <text className="dg-sub dg-start" x="20" y="38" dy="0.35em">DRIVE CYCLE · US06</text>
       <path className="dg-axis" d="M20 48V78H150" />
-      <path className="dg-trace" d="M22 76c8 0 10-18 18-20s8 8 14 6 6-14 14-16 10 20 18 18 6-10 14-10 10 14 18 14 8-6 12-6" />
+      <path className="dg-trace dg-trace-ghost" d="M22 76c8 0 10-18 18-20s8 8 14 6 6-14 14-16 10 20 18 18 6-10 14-10 10 14 18 14 8-6 12-6" />
+      <path className="dg-trace dg-draw" pathLength="1" style={{ '--dur': '4.8s' }} d="M22 76c8 0 10-18 18-20s8 8 14 6 6-14 14-16 10 20 18 18 6-10 14-10 10 14 18 14 8-6 12-6" />
+      <path className="dg-playhead" d="M22 48V78" style={{ '--dur': '4.8s' }} />
       <Box x={20} y={88} w={130} h={34} label="VEHICLE MODEL" sub="BATTERY · DRIVETRAIN" />
       <path className="dg-wire" d="M85 122V132" />
-      <Box x={20} y={132} w={130} h={24} label="ENERGY · Wh/km" variant="paper" />
+      <Box x={20} y={132} w={130} h={24} label="ENERGY · Wh/km" variant="paper" labelY={141} />
+      <rect className="dg-meter-track" x="28" y="149" width="114" height="3" rx="1.5" />
+      <rect className="dg-meter" x="28" y="149" width="114" height="3" rx="1.5" style={{ '--dur': '4.8s' }} />
       <text className="dg-sub" x="85" y="170" dy="0.35em">PIL-EVALUATED</text>
 
-      <Arrow x1={160} y1={76} x2={208} y2={76} flow />
-      <Arrow x1={208} y1={124} x2={160} y2={124} flow />
+      <Arrow x1={160} y1={76} x2={208} y2={76} />
+      <Stream x1={162} y1={76} x2={204} y2={76} count={3} dur={1.2} />
+      <Arrow x1={208} y1={124} x2={160} y2={124} />
+      <Stream x1={206} y1={124} x2={164} y2={124} count={3} dur={1.2} variant="navy" />
       <text className="dg-note" x="184" y="70">SPEED</text>
       <text className="dg-note" x="184" y="138">COMMAND</text>
       <text className="dg-sub" x="184" y="96" dy="0.35em">USB</text>
@@ -295,11 +326,15 @@ function EvPil() {
       <rect className="dg-boundary" x="208" y="14" width="182" height="172" rx="6" />
       <text className="dg-sub dg-start" x="218" y="26" dy="0.35em">ESP32-S3 · TARGET</text>
       <Box x={220} y={38} w={158} h={38} label="SUPERVISOR · 10 Hz" sub="RULES vs SAC" variant="accent" />
+      <Led cx={370} cy={45} dur={1} />
       <path className="dg-wire" d="M299 76V86" />
+      <Packet x1={299} y1={76} x2={299} y2={86} dur={1} r={1.8} />
       <Box x={220} y={86} w={158} h={34} label="SPEED LOOP · 100 Hz" sub="TRACKING CONTROL" variant="ink" />
+      <Led cx={370} cy={93} dur={0.2} variant="hot" />
       <path className="dg-wire" d="M259 120V130M339 120V130" />
       <Box x={220} y={130} w={78} h={30} label="KALMAN" sub="2-STATE" variant="paper" />
       <Box x={300} y={130} w={78} h={30} label="FAULT" sub="MONITOR" variant="paper" />
+      <Led cx={371} cy={136} dur={2.4} variant="ok" r={2} />
       <text className="dg-sub" x="299" y="174" dy="0.35em">POLICY 0.121 ms · 19.3 KB</text>
     </>
   );
@@ -315,13 +350,34 @@ const DIAGRAMS = {
   'smart-factory': { caption: 'Machine telemetry to supervisor', spec: '13 machines · −89%', Diagram: SmartFactory },
 };
 
+// Animations only run while the figure is on screen.
+function useOnScreen() {
+  const ref = useRef(null);
+  const [onScreen, setOnScreen] = useState(false);
+
+  useEffect(() => {
+    const node = ref.current;
+    if (!node) return undefined;
+    if (!('IntersectionObserver' in window)) {
+      setOnScreen(true);
+      return undefined;
+    }
+    const observer = new IntersectionObserver(([entry]) => setOnScreen(entry.isIntersecting), { rootMargin: '80px' });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  return [ref, onScreen];
+}
+
 export default function ProjectIllustration({ projectId, figure }) {
+  const [ref, onScreen] = useOnScreen();
   const entry = DIAGRAMS[projectId];
   if (!entry) return null;
   const { caption, spec, Diagram } = entry;
 
   return (
-    <figure className={`project-illustration visual-${projectId}`} aria-hidden="true">
+    <figure ref={ref} className={`project-illustration visual-${projectId}${onScreen ? ' is-live' : ''}`} aria-hidden="true">
       <div className="figure-canvas">
         <svg viewBox="0 0 400 200" focusable="false" preserveAspectRatio="xMidYMid meet">
           <Diagram />

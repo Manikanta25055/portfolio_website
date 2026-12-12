@@ -36,12 +36,14 @@ A single-page React 18 portfolio (Create React App, `react-scripts` 5). There is
   - `useCopy` / `copyText`: clipboard with a legacy fallback (copy email, copy project link)
   - `CommandPalette` + `usePaletteShortcut`: ⌘K / Ctrl K quick navigation over sections, projects and actions; opened from the header search pill too
   - `RoleDeck`: the stacked Goldman Sachs / Boeing cards in the hero that shuffle on click
+  - `SignalPath`: the "From a clock edge to a business decision" panel under the hero. `SIGNAL_STAGES` has four stages, each with a live mini SVG (`ClockGlyph`, `VisionGlyph`, `ControlGlyph`, `AnalyticsGlyph`), and each opens a project or section
+  - `HandIcon` + `HandDrawnFilter`: hand-drawn doodle icons (`HAND_ICONS`), roughened by the `#hand-drawn` SVG filter. Handwritten notes use `--hand` (Caveat)
 - Projects open from shareable links `/#project/<id>` (`projectFromHash`); opening a card sets the hash and closing clears it.
 - **`ProjectDiagrams.js`** draws an SVG schematic (400×200 viewBox) for each project:
   - Diagrams are built from the `Box`, `Arrow` and `WindowChrome` primitives and `dg-*` CSS classes.
   - The `DIAGRAMS` map is keyed by project `id`. A project with no entry renders no figure.
 
-**Section order (DOM and nav):** Home (Hero + upcoming-role card + PracticeMap + stat strip) → Experience → Projects → Skills → Education → Research → Contact.
+**Section order (DOM and nav):** Home (Hero + role card deck + SignalPath + stat strip) → Experience → Projects → Skills → Education → Research → Contact.
 
 ### Projects
 
@@ -64,7 +66,7 @@ A single-page React 18 portfolio (Create React App, `react-scripts` 5). There is
 - Design tokens are CSS variables at the top of the file:
   - Paper background: `--paper` `#f4efe6`. Ink: `--ink` `#151515`, with `--muted` and `--subtle`. Lines: `--line`.
   - **Accent `--red` `#b62f21`**, used for highlights, badges, active states and the hero's emphasised words.
-  - Fonts: `--sans` (Space Grotesk) and `--serif` (Fraunces).
+  - Fonts: `--sans` (Space Grotesk), `--serif` (Fraunces) and `--hand` (Caveat, for handwritten notes only).
   - Easing: `--ease-out` `cubic-bezier(0.22, 1, 0.36, 1)`.
 - Use the variables, not hard-coded colours. For translucent accents, use `rgba(182, 47, 33, α)`.
 - Animations are plain CSS keyframes and transitions, with no JS animation library:

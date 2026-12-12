@@ -442,37 +442,196 @@ function SectionHeading({ number, eyebrow, title, intro }) {
   );
 }
 
-const PRACTICE_AREAS = [
-  { label: 'Digital hardware', detail: 'ISA · RTL · FPGA · verification' },
-  { label: 'Embedded & edge AI', detail: 'Sensors · firmware · local inference' },
-  { label: 'Engineering analytics', detail: 'Forecasting · ML · explainability' },
-  { label: 'Operations', detail: 'Process · reliability · improvement' },
+// Hand-drawn icon set: doubled pencil strokes, roughened by the #hand-drawn SVG filter.
+const HAND_ICONS = {
+  chip: (
+    <>
+      <path d="M7.2 6.8c3.4-.4 6.6-.3 9.9.1.4 3.4.3 6.8-.1 10.2-3.3.3-6.6.4-9.9-.1-.3-3.4-.3-6.8.1-10.2z" />
+      <path d="M9.8 9.6c1.5-.2 3-.1 4.5 0 .1 1.6.1 3.2-.1 4.8-1.5.1-3 .1-4.4-.1-.1-1.5-.1-3.1 0-4.7z" />
+      <path d="M9.5 6.6V3.8M12.1 6.5V3.6M14.6 6.7V3.9M9.4 17.3v2.9M12 17.4v2.8M14.7 17.2v3M6.9 9.6H4.1M7 12.2H3.9M6.9 14.6H4.2M17.2 9.5h2.7M17.1 12.1H20M17.2 14.7h2.8" />
+    </>
+  ),
+  eye: (
+    <>
+      <path d="M2.8 12.3c2.6-4.4 5.6-6.4 9.3-6.4 3.6 0 6.6 2.1 9.1 6.2-2.5 4.1-5.6 6.1-9.2 6.1-3.7 0-6.7-2-9.2-5.9z" />
+      <path d="M12.1 8.9c1.9 0 3.3 1.4 3.3 3.2 0 1.9-1.5 3.3-3.3 3.3-1.9 0-3.2-1.5-3.2-3.3.1-1.8 1.4-3.2 3.2-3.2z" />
+      <path d="M11.4 11.6c.4-.5 1-.5 1.3-.1" />
+    </>
+  ),
+  loop: (
+    <>
+      <path d="M18.6 9.1c-1.1-2.8-3.6-4.5-6.6-4.4-4 .1-7.1 3.3-7 7.3" />
+      <path d="M18.9 4.9l-.2 4.3-4.1-.6" />
+      <path d="M5.3 15c1.1 2.8 3.7 4.5 6.7 4.4 4-.2 7-3.4 6.9-7.4" />
+      <path d="M5 19.2l.2-4.3 4.2.6" />
+      <path d="M10.4 12.1c.5-1 1.3-1 1.7 0 .4 1 1.2 1 1.7 0" />
+    </>
+  ),
+  chart: (
+    <>
+      <path d="M3.9 3.8c-.1 5.4 0 10.8.2 16.2 5.3.2 10.6.2 15.9 0" />
+      <path d="M6.8 15.6l3.6-4.4 3 2.4 4.9-6.3" />
+      <path d="M15.6 7.1l2.8.2-.1 2.9" />
+    </>
+  ),
+  arrow: (
+    <>
+      <path d="M3 6.5c4.6-1.8 10.7-1.1 14.2 2.6 1.4 1.5 2.2 3.4 2.4 5.5" />
+      <path d="M16.6 12.4l3.1 3.2 2.3-3.9" />
+    </>
+  ),
+};
+
+function HandIcon({ name, className = '' }) {
+  return (
+    <svg className={`hand-icon ${className}`} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <g filter="url(#hand-drawn)">{HAND_ICONS[name]}</g>
+    </svg>
+  );
+}
+
+function HandDrawnFilter() {
+  return (
+    <svg className="hand-filter-defs" width="0" height="0" aria-hidden="true" focusable="false">
+      <filter id="hand-drawn" x="-10%" y="-10%" width="120%" height="120%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" result="noise" />
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="0.9" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+    </svg>
+  );
+}
+
+const SINE_PATH = (() => {
+  let d = 'M-30 24';
+  for (let x = -30; x < 170; x += 20) {
+    const peak = Math.abs((x + 10) / 20) % 2 === 1 ? 0 : 48;
+    d += ` Q${x + 10} ${peak} ${x + 20} 24`;
+  }
+  return d;
+})();
+
+function ClockGlyph() {
+  let wave = 'M-24 34';
+  for (let x = -24; x < 144; x += 24) wave += ` V14 H${x + 12} V34 H${x + 24}`;
+  return (
+    <svg viewBox="0 0 120 48" aria-hidden="true" focusable="false">
+      <g className="sg-scroll sg-scroll-24"><path className="sg-wave" d={wave} /></g>
+      {[0, 1, 2, 3, 4].map((cell) => <rect key={cell} className="sg-cell" x={10 + cell * 21} y="40" width="17" height="5" rx="1" />)}
+      <rect className="sg-token" x="10" y="40" width="17" height="5" rx="1" />
+    </svg>
+  );
+}
+
+function VisionGlyph() {
+  return (
+    <svg viewBox="0 0 120 48" aria-hidden="true" focusable="false">
+      <rect className="sg-frame" x="22" y="3" width="76" height="42" rx="3" />
+      <circle className="sg-person" cx="62" cy="17" r="5" />
+      <path className="sg-person" d="M53 42v-9a9 9 0 0 1 18 0v9Z" />
+      <rect className="sg-scan" x="23" y="4" width="74" height="2" />
+      <g className="sg-detect">
+        <rect x="50" y="9" width="24" height="34" />
+        <rect className="sg-detect-tag" x="50" y="4" width="18" height="5" />
+      </g>
+    </svg>
+  );
+}
+
+function ControlGlyph() {
+  return (
+    <svg viewBox="0 0 120 48" aria-hidden="true" focusable="false">
+      <path className="sg-axis" d="M4 24H116" />
+      <g className="sg-scroll sg-scroll-40"><path className="sg-sine" d={SINE_PATH} /></g>
+      <path className="sg-cursor" d="M60 2V46" />
+      <circle className="sg-track" cx="60" cy="12" r="3.4" />
+    </svg>
+  );
+}
+
+function AnalyticsGlyph() {
+  const bars = [18, 26, 22, 31, 28, 36];
+  return (
+    <svg viewBox="0 0 120 48" aria-hidden="true" focusable="false">
+      {bars.map((h, index) => (
+        <rect key={index} className="sg-bar" x={8 + index * 13} y={46 - h} width="8" height={h} rx="1" style={{ '--i': index }} />
+      ))}
+      <path className="sg-trend" pathLength="1" d="M12 30L25 22L38 26L51 16L64 19L77 9" />
+      <path className="sg-forecast" d="M77 9L92 6L112 2" />
+      <circle className="sg-forecast-dot" cx="112" cy="2.5" r="2.2" />
+    </svg>
+  );
+}
+
+const SIGNAL_STAGES = [
+  {
+    label: 'Silicon',
+    proof: 'MAK8u dual-core MCU',
+    metric: '50 / 100 MHz cores',
+    project: 'mak8u',
+    icon: 'chip',
+    Glyph: ClockGlyph,
+  },
+  {
+    label: 'Edge AI',
+    proof: 'Garuda on-device vision',
+    metric: '13 TOPS · INT8',
+    project: 'garuda',
+    icon: 'eye',
+    Glyph: VisionGlyph,
+  },
+  {
+    label: 'Embedded control',
+    proof: 'EV energy control on ESP32-S3',
+    metric: '0.121 ms policy step',
+    project: 'ev-pil',
+    icon: 'loop',
+    Glyph: ControlGlyph,
+  },
+  {
+    label: 'Analytics & operations',
+    proof: 'Boeing fleet analytics',
+    metric: 'F1 0.964 · 40+ h saved / month',
+    section: 'experience',
+    icon: 'chart',
+    Glyph: AnalyticsGlyph,
+  },
 ];
 
-function PracticeMap() {
+function SignalPath() {
+  const open = (stage) => {
+    if (stage.project) {
+      window.location.hash = `project/${stage.project}`;
+    } else {
+      document.getElementById(stage.section)?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
   return (
-    <figure className="practice-map" data-reveal>
-      <figcaption>
-        <span>Practice map</span>
-        <strong>Systems thinking across hardware, intelligence, data, and operations.</strong>
-        <p>Four parallel areas grounded in building, measuring, and improving real systems.</p>
-      </figcaption>
-      <div className="practice-graphic" aria-hidden="true">
-        <span className="practice-core">Systems</span>
-        <i className="practice-orbit practice-orbit-one" />
-        <i className="practice-orbit practice-orbit-two" />
-        <i className="practice-pulse" />
-      </div>
-      <ol className="practice-areas">
-        {PRACTICE_AREAS.map((area, index) => (
-          <li className="practice-area" key={area.label}>
-            <span>{String(index + 1).padStart(2, '0')}</span>
-            <strong>{area.label}</strong>
-            <small>{area.detail}</small>
-          </li>
-        ))}
+    <section className="signal-path" data-reveal aria-labelledby="signal-path-title">
+      <header className="signal-head">
+        <span>Signal path</span>
+        <h2 id="signal-path-title">From a clock edge to a business decision.</h2>
+        <p>Four layers I have built and measured, each running live below. Open one to see the work behind it.</p>
+        <span className="hand-note" aria-hidden="true">they're running live <HandIcon name="arrow" /></span>
+      </header>
+      <ol className="signal-stages">
+        {SIGNAL_STAGES.map((stage, index) => {
+          const { Glyph } = stage;
+          return (
+            <li key={stage.label} className="signal-stage" style={{ '--i': index }}>
+              <button type="button" onClick={() => open(stage)}>
+                <span className="signal-glyph"><Glyph /></span>
+                <span className="signal-index"><HandIcon name={stage.icon} />{String(index + 1).padStart(2, '0')}</span>
+                <strong>{stage.label}</strong>
+                <span className="signal-proof">{stage.proof}</span>
+                <span className="signal-metric">{stage.metric}</span>
+                <span className="signal-open" aria-hidden="true">{stage.project ? 'Open project ↗' : 'See experience ↓'}</span>
+              </button>
+            </li>
+          );
+        })}
       </ol>
-    </figure>
+    </section>
   );
 }
 
@@ -655,7 +814,7 @@ function Hero() {
 
       <RoleDeck />
 
-      <PracticeMap />
+      <SignalPath />
 
       <div className="stat-strip" data-reveal>
         {STATS.map((stat) => (
@@ -1062,6 +1221,7 @@ export default function EngineeringJournal() {
 
   return (
     <div className="portfolio-shell">
+      <HandDrawnFilter />
       <a className="skip-link" href="#main-content">Skip to content</a>
       <Header active={active} onNavigate={setActive} onOpenPalette={() => setPaletteOpen(true)} />
       <CommandPalette open={paletteOpen} onClose={closePalette} />

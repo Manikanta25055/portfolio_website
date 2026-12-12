@@ -47,16 +47,17 @@ describe('EngineeringJournal interface enhancements', () => {
     expect(document.documentElement.dataset.theme).toBeUndefined();
   });
 
-  test('presents the engineering disciplines as parallel areas, not a false sequence', () => {
-    const areas = Array.from(container.querySelectorAll('.practice-area strong'))
+  test('shows the signal path from silicon to operations, each stage linked to real work', () => {
+    const stages = Array.from(container.querySelectorAll('.signal-stage strong'))
       .map((element) => element.textContent);
 
-    expect(areas).toEqual([
-      'Digital hardware',
-      'Embedded & edge AI',
-      'Engineering analytics',
-      'Operations',
+    expect(stages).toEqual([
+      'Silicon',
+      'Edge AI',
+      'Embedded control',
+      'Analytics & operations',
     ]);
+    expect(container.querySelectorAll('.signal-glyph svg')).toHaveLength(4);
   });
 
   test('uses the current LinkedIn profile URL', () => {

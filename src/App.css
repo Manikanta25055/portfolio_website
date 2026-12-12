@@ -1799,6 +1799,22 @@ h3 {
 
 .dg-caret { fill: var(--ink); animation: dg-blink 1s steps(1, end) infinite; }
 
+.dg-poll { fill: rgba(182, 47, 33, 0.1); stroke-dasharray: 2 2; }
+
+.dg-heat-live { animation: dg-heat 4s ease-in-out var(--delay, 0s) infinite; }
+
+@keyframes dg-heat {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}
+
+.dg-surface-live { animation: dg-surface 2.4s ease-in-out var(--delay, 0s) infinite alternate; }
+
+@keyframes dg-surface {
+  from { transform: translateY(0); }
+  to { transform: translateY(-4px); }
+}
+
 .dg-stage-token {
   fill: rgba(182, 47, 33, 0.22);
   stroke: var(--red);

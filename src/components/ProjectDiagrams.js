@@ -222,6 +222,7 @@ function Thermal() {
     <>
       <text className="dg-sub dg-start" x="18" y="22" dy="0.35em">1-WIRE BUS · ONE GPIO</text>
       <path className="dg-bus" d="M18 36H270" />
+      <rect className="dg-stage-token dg-poll" x="23" y="44" width="18" height="34" rx="3" style={{ '--steps': 8, '--dx': '240px', '--dur': '4s' }} />
       {Array.from({ length: 8 }, (_, index) => {
         const cx = 32 + index * 30;
         return (
@@ -232,10 +233,14 @@ function Thermal() {
           </g>
         );
       })}
+      <Stream x1={22} y1={36} x2={268} y2={36} count={2} dur={4} r={2} />
       <Box x={270} y={16} w={116} h={44} label="ESP32-S3" sub="MODBUS RTU SLAVE" variant="ink" />
+      <Led cx={378} cy={23} r={1.8} dur={0.5} variant="hot" />
 
       <path className="dg-wire dg-flow" d="M322 60V126H262" />
       <path className="dg-wire dg-flow" d="M332 60V136H262" />
+      <Packet x1={322} y1={126} x2={264} y2={126} dur={1.4} r={1.8} />
+      <Packet x1={332} y1={136} x2={264} y2={136} dur={1.4} delay={-0.7} r={1.8} variant="navy" />
       <text className="dg-label dg-start" x="340" y="96" dy="0.35em">RS-485</text>
       <text className="dg-sub dg-start" x="340" y="108" dy="0.35em">A / B PAIR</text>
 
@@ -243,20 +248,34 @@ function Thermal() {
       {heat.map((level, index) => {
         const x = 24 + (index % 4) * 29;
         const y = 106 + Math.floor(index / 4) * 29;
-        return <rect key={index} className={`dg-heat dg-heat-${level}`} x={x} y={y} width="26" height="26" rx="1" />;
+        return (
+          <rect
+            key={index}
+            className={`dg-heat dg-heat-${level} dg-heat-live`}
+            x={x}
+            y={y}
+            width="26"
+            height="26"
+            rx="1"
+            style={{ '--delay': `${(index * 0.5) % 4}s` }}
+          />
+        );
       })}
       <circle className="dg-hotspot dg-pulse" cx="66" cy="148" r="17" />
+      <circle className="dg-alert-ring" cx="66" cy="148" r="6" style={{ '--dur': '2.4s' }} />
       <text className="dg-sub dg-start" x="24" y="176" dy="0.35em">2D HEATMAP · HOTSPOT</text>
 
       {[0, 1, 2, 3, 4].map((line) => (
         <path
           key={line}
-          className="dg-surface"
+          className="dg-surface dg-surface-live"
+          style={{ '--delay': `${-line * 0.3}s` }}
           d={`M${156 + line * 4} ${150 - line * 8}q12 ${-10 - line * 2} 24 -3t24 -2t24 -6`}
         />
       ))}
       <text className="dg-sub dg-start" x="156" y="106" dy="0.35em">3D SURFACE</text>
       <Box x={152} y={160} w={102} h={20} label="ISOLATION FOREST" variant="accent" />
+      <Led cx={247} cy={165} r={1.8} dur={2.4} variant="hot" />
     </>
   );
 }

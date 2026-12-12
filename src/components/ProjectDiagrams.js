@@ -282,16 +282,25 @@ function Thermal() {
 
 function Battery() {
   const levels = [0.78, 0.46, 0.92, 0.6];
+  const mean = levels.reduce((sum, level) => sum + level, 0) / levels.length;
   return (
     <>
       {levels.map((level, index) => {
         const x = 38 + index * 88;
-        const fill = 44 * level;
         return (
           <g key={index}>
             <rect className="dg-box" x={x + 22} y="18" width="16" height="5" />
             <rect className="dg-box" x={x} y="23" width="60" height="52" rx="3" />
-            <rect className={`dg-charge${index === 2 ? ' dg-charge-high' : ''}${index === 1 ? ' dg-charge-low' : ''}`} x={x + 4} y={71 - fill} width="52" height={fill} rx="1" />
+            <rect
+              className={`dg-charge dg-charge-live${index === 2 ? ' dg-charge-high' : ''}${index === 1 ? ' dg-charge-low' : ''}`}
+              x={x + 4}
+              y={27}
+              width="52"
+              height="44"
+              rx="1"
+              style={{ '--from': level, '--to': mean }}
+            />
+            <path className="dg-level" d={`M${x + 4} ${71 - 44 * mean}H${x + 56}`} />
             <text className="dg-sub" x={x + 30} y="86" dy="0.35em">{`CELL ${index + 1}`}</text>
             {index < 3 && <path className="dg-wire" d={`M${x + 60} 49H${x + 88}`} />}
           </g>
@@ -299,14 +308,24 @@ function Battery() {
       })}
 
       <Box x={110} y={100} w={180} h={30} label="BIDIRECTIONAL FLYBACK" sub="PROPORTIONAL DUTY CYCLE" variant="paper" />
-      <path className="dg-wire dg-flow dg-accent-line" d="M246 75V100" />
-      <Arrow x1={156} y1={100} x2={156} y2={77} flow />
+      <Led cx={282} cy={106} r={1.8} dur={0.16} variant="hot" />
+      <path className="dg-wire dg-accent-line" d="M246 75V100" />
+      <Stream x1={246} y1={77} x2={246} y2={98} count={2} dur={0.9} />
+      <Arrow x1={156} y1={100} x2={156} y2={77} />
+      <Stream x1={156} y1={98} x2={156} y2={80} count={2} dur={0.9} variant="green" />
       <path className="dg-wire dg-thin" d="M68 75V115H110M332 75V115H290" />
 
       <path className="dg-axis" d="M34 146V190H384" />
       {[150, 160, 172, 184].map((start, index) => (
-        <path key={start} className={`dg-curve dg-curve-${index}`} d={`M34 ${start}C110 ${start} 170 168 250 168H384`} />
+        <path
+          key={start}
+          className={`dg-curve dg-curve-${index} dg-draw`}
+          pathLength="1"
+          style={{ '--dur': '4.8s', '--delay': `${index * 0.12}s` }}
+          d={`M34 ${start}C110 ${start} 170 168 250 168H384`}
+        />
       ))}
+      <path className="dg-playhead dg-playhead-wide" d="M34 146V190" style={{ '--dur': '4.8s' }} />
       <text className="dg-note dg-start" x="40" y="143">ΔV ≈ 1.3 V</text>
       <text className="dg-note dg-end" x="382" y="162">≈ 0 V</text>
     </>

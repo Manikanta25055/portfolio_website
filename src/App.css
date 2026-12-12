@@ -1801,6 +1801,29 @@ h3 {
 
 .dg-poll { fill: rgba(182, 47, 33, 0.1); stroke-dasharray: 2 2; }
 
+.dg-charge-live {
+  transform-box: fill-box;
+  transform-origin: bottom;
+  transform: scaleY(var(--from));
+  animation: dg-balance 4.8s ease-in-out infinite;
+}
+
+@keyframes dg-balance {
+  0%, 8% { transform: scaleY(var(--from)); }
+  75%, 92% { transform: scaleY(var(--to)); }
+  100% { transform: scaleY(var(--from)); }
+}
+
+.dg-level { fill: none; stroke: var(--ink); stroke-width: 0.6; stroke-dasharray: 2 2; opacity: 0.5; }
+
+.dg-playhead-wide { animation-name: dg-playhead-wide; }
+
+@keyframes dg-playhead-wide {
+  0% { transform: translateX(0); opacity: 1; }
+  75% { transform: translateX(350px); opacity: 1; }
+  92%, 100% { transform: translateX(350px); opacity: 0; }
+}
+
 .dg-heat-live { animation: dg-heat 4s ease-in-out var(--delay, 0s) infinite; }
 
 @keyframes dg-heat {

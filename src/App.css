@@ -1721,6 +1721,74 @@ h3 {
 
 .dg-clock-live { animation: dg-dash 1.2s linear infinite; }
 
+.dg-packet-frame { fill: rgba(182, 47, 33, 0.18); stroke: var(--red); stroke-width: 0.8; }
+.dg-packet-blocked { fill: var(--red); animation-name: dg-blocked; }
+
+@keyframes dg-blocked {
+  0% { opacity: 0; transform: translate(0, 0); }
+  15% { opacity: 1; }
+  70% { opacity: 1; transform: translate(var(--dx), 0); }
+  85%, 100% { opacity: 0; transform: translate(calc(var(--dx) - 6px), 0); }
+}
+
+.dg-lens-live { animation: dg-lens 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+
+@keyframes dg-lens {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(0.82); }
+}
+
+.dg-eq {
+  fill: var(--red);
+  transform-box: fill-box;
+  transform-origin: bottom;
+  animation: dg-eq 1s ease-in-out var(--delay, 0s) infinite alternate;
+}
+
+@keyframes dg-eq {
+  from { transform: scaleY(0.3); opacity: 0.5; }
+  to { transform: scaleY(1.6); opacity: 1; }
+}
+
+.dg-walk { animation: dg-walk 6s ease-in-out infinite; }
+
+@keyframes dg-walk {
+  0%, 100% { transform: translateX(-22px); }
+  50% { transform: translateX(22px); }
+}
+
+.dg-detect-live { animation: dg-detect 3s steps(1, end) infinite; }
+
+@keyframes dg-detect {
+  0% { opacity: 0; }
+  25%, 100% { opacity: 1; }
+}
+
+.dg-scanline { fill: rgba(182, 47, 33, 0.35); animation: dg-scanline 3s linear infinite; }
+
+@keyframes dg-scanline {
+  0% { transform: translateY(0); opacity: 1; }
+  25% { transform: translateY(74px); opacity: 1; }
+  26%, 100% { transform: translateY(74px); opacity: 0; }
+}
+
+.dg-alert-ring {
+  fill: none;
+  stroke: var(--red);
+  stroke-width: 0.8;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: dg-ring 3s ease-out infinite;
+}
+
+@keyframes dg-ring {
+  0%, 24% { opacity: 0; transform: scale(1); }
+  26% { opacity: 1; transform: scale(1); }
+  60%, 100% { opacity: 0; transform: scale(3.2); }
+}
+
+.dg-cross-live { animation: dg-pulse 1.6s ease-in-out infinite; }
+
 .dg-stage-token {
   fill: rgba(182, 47, 33, 0.22);
   stroke: var(--red);

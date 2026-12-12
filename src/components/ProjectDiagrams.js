@@ -42,16 +42,13 @@ function WindowChrome({ x, y, w, h, title }) {
 }
 
 // A data packet travelling in a straight line from (x1, y1) to (x2, y2).
-function Packet({ x1, y1, x2, y2, dur = 1.6, delay = 0, r = 2.3, variant }) {
-  return (
-    <circle
-      className={`dg-packet${variant ? ` dg-packet-${variant}` : ''}`}
-      cx={x1}
-      cy={y1}
-      r={r}
-      style={{ '--dx': `${x2 - x1}px`, '--dy': `${y2 - y1}px`, '--dur': `${dur}s`, '--delay': `${delay}s` }}
-    />
-  );
+function Packet({ x1, y1, x2, y2, dur = 1.6, delay = 0, r = 2.3, variant, frame = false }) {
+  const className = `dg-packet${variant ? ` dg-packet-${variant}` : ''}`;
+  const style = { '--dx': `${x2 - x1}px`, '--dy': `${y2 - y1}px`, '--dur': `${dur}s`, '--delay': `${delay}s` };
+  if (frame) {
+    return <rect className={`${className} dg-packet-frame`} x={x1 - 4} y={y1 - 3} width="8" height="6" rx="1" style={style} />;
+  }
+  return <circle className={className} cx={x1} cy={y1} r={r} style={style} />;
 }
 
 // A stream of evenly spaced packets on one wire.
@@ -130,28 +127,45 @@ function Garuda() {
       <text className="dg-sub" x="167" y="176" dy="0.35em">NO VIDEO LEAVES THE HOME</text>
 
       <rect className="dg-box" x="22" y="78" width="52" height="34" rx="3" />
-      <circle className="dg-lens" cx="48" cy="95" r="10" />
+      <circle className="dg-lens dg-lens-live" cx="48" cy="95" r="10" />
       <circle className="dg-dot" cx="48" cy="95" r="4" />
-      <text className="dg-sub" x="48" y="124" dy="0.35em">CAMERA</text>
-      <Arrow x1={74} y1={95} x2={98} y2={95} flow />
+      <Led cx={67} cy={84} r={1.8} dur={1.2} variant="hot" />
+      <text className="dg-sub" x="48" y="124" dy="0.35em">CAMERA · REC</text>
+      <Arrow x1={74} y1={95} x2={98} y2={95} />
+      <Stream x1={76} y1={95} x2={96} y2={95} count={2} dur={0.9} frame />
 
       <Box x={98} y={38} w={120} h={116} label="RASPBERRY PI 5" labelY={50} />
-      <Box x={110} y={62} w={96} h={36} label="HAILO-8L M.2" sub="13 TOPS NPU" variant="accent" />
+      <Box x={110} y={62} w={96} h={36} label="HAILO-8L M.2" sub="13 TOPS NPU" variant="accent" labelY={74} />
+      {[0, 1, 2, 3, 4, 5].map((bar) => (
+        <rect key={bar} className="dg-eq" x={126 + bar * 11} y="90" width="7" height="5" rx="1" style={{ '--delay': `${-bar * 0.17}s` }} />
+      ))}
       <Box x={110} y={106} w={96} h={36} label="YOLOv8s" sub="INT8 QUANTIZED" variant="paper" />
       <path className="dg-wire" d="M158 98V106" />
-      <Arrow x1={218} y1={95} x2={242} y2={95} flow />
+      <Packet x1={158} y1={98} x2={158} y2={106} dur={0.9} r={1.6} />
+      <Arrow x1={218} y1={95} x2={242} y2={95} />
+      <Stream x1={220} y1={95} x2={240} y2={95} count={2} dur={0.9} variant="navy" />
 
       <WindowChrome x={242} y={48} w={72} h={90} />
-      <path className="dg-figure" d="M268 132v-14a10 10 0 0 1 20 0v14" />
-      <circle className="dg-figure" cx="278" cy="99" r="6" />
-      <rect className="dg-detect" x="262" y="84" width="32" height="50" />
-      <rect className="dg-tag" x="262" y="76" width="32" height="8" />
-      <text className="dg-tag-text" x="278" y="80" dy="0.35em">DETECT</text>
+      <svg x="243" y="62" width="70" height="75" viewBox="243 62 70 75" overflow="hidden">
+        <g className="dg-walk">
+          <path className="dg-figure" d="M268 132v-14a10 10 0 0 1 20 0v14" />
+          <circle className="dg-figure" cx="278" cy="99" r="6" />
+          <g className="dg-detect-live">
+            <rect className="dg-detect" x="262" y="84" width="32" height="50" />
+            <rect className="dg-tag" x="262" y="76" width="40" height="8" />
+            <text className="dg-tag-text" x="282" y="80" dy="0.35em">PERSON 0.94</text>
+          </g>
+        </g>
+        <rect className="dg-scanline" x="243" y="62" width="70" height="1.5" />
+      </svg>
       <text className="dg-sub" x="278" y="150" dy="0.35em">LOCAL ALERT</text>
+      <circle className="dg-led-alert dg-detect-live" cx="305" cy="150" r="2.5" />
+      <circle className="dg-alert-ring" cx="305" cy="150" r="2.5" />
 
       <path className="dg-wire dg-blocked" d="M326 95H342" />
+      <Packet x1={326} y1={95} x2={346} y2={95} dur={1.6} r={1.8} variant="blocked" />
       <path className="dg-cloud" d="M348 104H382A10 10 0 0 0 383 84A14 14 0 0 0 357 80A11 11 0 0 0 348 104Z" />
-      <path className="dg-cross" d="M352 78L380 108M380 78L352 108" />
+      <path className="dg-cross dg-cross-live" d="M352 78L380 108M380 78L352 108" />
       <text className="dg-sub" x="366" y="122" dy="0.35em">CLOUD</text>
     </>
   );

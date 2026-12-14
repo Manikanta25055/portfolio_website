@@ -47,19 +47,6 @@ describe('EngineeringJournal interface enhancements', () => {
     expect(document.documentElement.dataset.theme).toBeUndefined();
   });
 
-  test('shows the signal path from silicon to operations, each stage linked to real work', () => {
-    const stages = Array.from(container.querySelectorAll('.signal-stage strong'))
-      .map((element) => element.textContent);
-
-    expect(stages).toEqual([
-      'Silicon',
-      'Edge AI',
-      'Embedded control',
-      'Analytics & operations',
-    ]);
-    expect(container.querySelectorAll('.signal-glyph svg')).toHaveLength(4);
-  });
-
   test('uses the current LinkedIn profile URL', () => {
     const linkedin = container.querySelector('a[href="https://www.linkedin.com/in/veera-manikanta-gonugondla-349bb729a/"]');
 
@@ -101,30 +88,23 @@ describe('EngineeringJournal interface enhancements', () => {
     expect(header.classList.contains('is-hidden')).toBe(false);
   });
 
-  test('shuffles the Goldman Sachs card under to reveal the Boeing internship and PPO', () => {
-    const deck = container.querySelector('.role-deck');
-    const goldman = container.querySelector('.deck-card-goldman');
-    const boeing = container.querySelector('.deck-card-boeing');
-    const dots = container.querySelectorAll('.deck-dots button');
+  test('states the Goldman Sachs role and the Boeing internship as plain text', () => {
+    const roles = container.querySelector('.hero-roles');
 
-    expect(goldman.classList.contains('is-top')).toBe(true);
-    expect(boeing.classList.contains('is-under')).toBe(true);
-    expect(boeing.textContent).toContain('PPO secured');
+    expect(roles.textContent).toContain('Goldman Sachs');
+    expect(roles.textContent).toContain('Boeing India');
+    expect(roles.textContent).toContain('pre-placement offer');
+  });
 
-    act(() => {
-      deck.click();
-    });
+  test('keeps the page free of the AI-template patterns removed in December 2026', () => {
+    const text = container.textContent;
 
-    expect(boeing.classList.contains('is-top')).toBe(true);
-    expect(goldman.classList.contains('is-under')).toBe(true);
-    expect(dots[1].getAttribute('aria-current')).toBe('true');
-    expect(boeing.getAttribute('aria-hidden')).toBe('false');
-
-    act(() => {
-      dots[0].click();
-    });
-
-    expect(goldman.classList.contains('is-top')).toBe(true);
+    expect(container.querySelector('[data-reveal]')).toBeNull();
+    expect(container.querySelector('em, i')).toBeNull();
+    expect(text).not.toMatch(/[·↗↘↙↖→←↵↓✦✨]/);
+    expect(text).not.toMatch(/\b(real|quiet)\b/i);
+    expect(text).not.toMatch(/(^|[^\d.])0[1-9]\s*\//);
+    expect(container.querySelectorAll('.section-title')).toHaveLength(6);
   });
 
   test('opens a project from a shareable #project link', () => {

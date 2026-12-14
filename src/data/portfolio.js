@@ -50,7 +50,7 @@ export const EDUCATION = [
     shortName: 'IIT Madras',
     degree: 'BS, Electronic Systems',
     period: 'Jul 2023 - Dec 2027',
-    cgpa: '7.33 / 10',
+    cgpa: '7.07 / 10',
     progress: 'Through 7th semester',
     detail: 'Open-entry online BS pursued concurrently with the on-campus BTech',
     logo: '/logos/iitm.png',

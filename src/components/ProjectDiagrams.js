@@ -58,7 +58,7 @@ function Stream({ count = 3, dur = 1.6, ...wire }) {
   ));
 }
 
-// A steady status LED (it does not blink or pulse).
+// A status LED that blinks at a set rate.
 function Led({ cx, cy, r = 2.4, dur = 1, delay = 0, variant = 'ok' }) {
   return <circle className={`dg-blink dg-blink-${variant}`} cx={cx} cy={cy} r={r} style={{ '--dur': `${dur}s`, '--delay': `${delay}s` }} />;
 }
@@ -72,7 +72,7 @@ function Mak8u() {
       <text className="dg-note" x="118" y="43">50 MHz</text>
       <text className="dg-note" x="282" y="43">100 MHz</text>
 
-      <Box x={12} y={60} w={128} h={62} label="CORE A (5-STAGE)" labelY={72} />
+      <Box x={12} y={60} w={128} h={62} label="CORE A · 5-STAGE" labelY={72} />
       {[0, 1, 2, 3, 4].map((stage) => (
         <rect key={stage} className="dg-cell" x={22 + stage * 22.5} y={86} width="18" height="24" />
       ))}
@@ -81,7 +81,7 @@ function Mak8u() {
         <text key={stage} className="dg-sub" x={31 + stage * 22.5} y="98" dy="0.35em">{['IF', 'ID', 'EX', 'MEM', 'WB'][stage]}</text>
       ))}
 
-      <Box x={260} y={60} w={128} h={62} label="CORE B (7-STAGE)" labelY={72} />
+      <Box x={260} y={60} w={128} h={62} label="CORE B · 7-STAGE" labelY={72} />
       {[0, 1, 2, 3, 4, 5, 6].map((stage) => (
         <rect key={stage} className="dg-cell" x={270 + stage * 16} y={86} width="12" height="24" />
       ))}
@@ -123,14 +123,14 @@ function Garuda() {
   return (
     <>
       <rect className="dg-boundary" x="8" y="10" width="318" height="180" rx="6" />
-      <text className="dg-sub dg-start" x="18" y="22" dy="0.35em">HOME NETWORK, ON-PREMISES</text>
+      <text className="dg-sub dg-start" x="18" y="22" dy="0.35em">HOME NETWORK · ON-PREMISES</text>
       <text className="dg-sub" x="167" y="176" dy="0.35em">NO VIDEO LEAVES THE HOME</text>
 
       <rect className="dg-box" x="22" y="78" width="52" height="34" rx="3" />
       <circle className="dg-lens dg-lens-live" cx="48" cy="95" r="10" />
       <circle className="dg-dot" cx="48" cy="95" r="4" />
       <Led cx={67} cy={84} r={1.8} dur={1.2} variant="hot" />
-      <text className="dg-sub" x="48" y="124" dy="0.35em">CAMERA REC</text>
+      <text className="dg-sub" x="48" y="124" dy="0.35em">CAMERA · REC</text>
       <Arrow x1={74} y1={95} x2={98} y2={95} />
       <Stream x1={76} y1={95} x2={96} y2={95} count={2} dur={0.9} frame />
 
@@ -165,7 +165,7 @@ function Garuda() {
       <path className="dg-wire dg-blocked" d="M326 95H342" />
       <Packet x1={326} y1={95} x2={346} y2={95} dur={1.6} r={1.8} variant="blocked" />
       <path className="dg-cloud" d="M348 104H382A10 10 0 0 0 383 84A14 14 0 0 0 357 80A11 11 0 0 0 348 104Z" />
-      <path className="dg-cross" d="M352 78L380 108M380 78L352 108" />
+      <path className="dg-cross dg-cross-live" d="M352 78L380 108M380 78L352 108" />
       <text className="dg-sub" x="366" y="122" dy="0.35em">CLOUD</text>
     </>
   );
@@ -189,7 +189,7 @@ function Breadth() {
       <Arrow x1={104} y1={100} x2={122} y2={100} />
       <Stream x1={105} y1={100} x2={120} y2={100} count={2} dur={0.8} />
 
-      <Box x={122} y={40} w={100} h={40} label="DSP + FUSION" sub="MULTI-MODAL" />
+      <Box x={122} y={40} w={100} h={40} label="DSP · FUSION" sub="MULTI-MODAL" />
       <path className="dg-wire" d="M172 80V100" />
       <Packet x1={172} y1={80} x2={172} y2={100} dur={0.8} r={1.8} />
       <Box x={122} y={100} w={100} h={50} label="RANDOM FOREST" sub="104 FEATURES" variant="accent" labelY={112} />
@@ -208,7 +208,7 @@ function Breadth() {
       <Led cx={320} cy={84} r={3.5} dur={3.2} delay={-0.8} />
       <Led cx={290} cy={122} r={3.5} dur={3.2} delay={-1.6} />
       <Led cx={352} cy={122} r={3.5} dur={3.2} delay={-2.4} />
-      <circle className="dg-led-alert" cx="360" cy="78" r="3.5" />
+      <circle className="dg-led-alert dg-pulse" cx="360" cy="78" r="3.5" />
       <circle className="dg-alert-ring" cx="360" cy="78" r="3.5" style={{ '--dur': '4.8s', '--delay': '1.1s' }} />
       <Box x={260} y={148} w={120} h={20} label="LOCAL RAG ASSISTANT" variant="paper" />
       <rect className="dg-caret" x="372" y="154" width="1.4" height="8" />
@@ -220,7 +220,7 @@ function Thermal() {
   const heat = [1, 2, 3, 1, 2, 4, 3, 0];
   return (
     <>
-      <text className="dg-sub dg-start" x="18" y="22" dy="0.35em">1-WIRE BUS ON ONE GPIO</text>
+      <text className="dg-sub dg-start" x="18" y="22" dy="0.35em">1-WIRE BUS · ONE GPIO</text>
       <path className="dg-bus" d="M18 36H270" />
       <rect className="dg-stage-token dg-poll" x="23" y="44" width="18" height="34" rx="3" style={{ '--steps': 8, '--dx': '240px', '--dur': '4s' }} />
       {Array.from({ length: 8 }, (_, index) => {
@@ -261,9 +261,9 @@ function Thermal() {
           />
         );
       })}
-      <circle className="dg-hotspot" cx="66" cy="148" r="17" />
+      <circle className="dg-hotspot dg-pulse" cx="66" cy="148" r="17" />
       <circle className="dg-alert-ring" cx="66" cy="148" r="6" style={{ '--dur': '2.4s' }} />
-      <text className="dg-sub dg-start" x="24" y="176" dy="0.35em">2D HEATMAP + HOTSPOT</text>
+      <text className="dg-sub dg-start" x="24" y="176" dy="0.35em">2D HEATMAP · HOTSPOT</text>
 
       {[0, 1, 2, 3, 4].map((line) => (
         <path
@@ -341,7 +341,7 @@ function SmartFactory() {
   const beat = (index) => `${-((index * 0.37) % 2.6).toFixed(2)}s`;
   return (
     <>
-      <text className="dg-sub dg-start" x="16" y="24" dy="0.35em">13 MACHINES, SHOP FLOOR</text>
+      <text className="dg-sub dg-start" x="16" y="24" dy="0.35em">13 MACHINES · SHOP FLOOR</text>
       {machines.map(({ index, x, y }) => (
         <g key={index}>
           <rect className="dg-box" x={x} y={y} width="24" height="28" rx="2" />
@@ -350,7 +350,7 @@ function SmartFactory() {
             <rect className="dg-cycle" x={x + 4} y={y + 17} width="16" height="2" rx="1" style={{ '--delay': beat(index) }} />
           )}
           {index === 9
-            ? <circle className="dg-led-alert" cx={x + 17} cy={y + 7} r="2.6" />
+            ? <circle className="dg-led-alert dg-pulse" cx={x + 17} cy={y + 7} r="2.6" />
             : <Led cx={x + 17} cy={y + 7} r={2.6} dur={2.6} delay={-((index * 0.37) % 2.6)} />}
           <path className="dg-wire dg-thin" d={`M${x + 12} ${y + 28}V${y + 38}`} />
         </g>
@@ -366,7 +366,7 @@ function SmartFactory() {
       {machines.map(({ index }) => (
         <rect
           key={index}
-          className={index === 9 ? 'dg-tile dg-tile-alert' : 'dg-tile dg-tile-live'}
+          className={index === 9 ? 'dg-tile dg-tile-alert dg-pulse' : 'dg-tile dg-tile-live'}
           x={280 + (index % 5) * 20}
           y={48 + Math.floor(index / 5) * 17}
           width="16"
@@ -385,15 +385,15 @@ function SmartFactory() {
 function EvPil() {
   return (
     <>
-      <WindowChrome x={10} y={14} w={150} h={172} title="HOST VEHICLE SIM" />
-      <text className="dg-sub dg-start" x="20" y="38" dy="0.35em">DRIVE CYCLE: US06</text>
+      <WindowChrome x={10} y={14} w={150} h={172} title="HOST · VEHICLE SIM" />
+      <text className="dg-sub dg-start" x="20" y="38" dy="0.35em">DRIVE CYCLE · US06</text>
       <path className="dg-axis" d="M20 48V78H150" />
       <path className="dg-trace dg-trace-ghost" d="M22 76c8 0 10-18 18-20s8 8 14 6 6-14 14-16 10 20 18 18 6-10 14-10 10 14 18 14 8-6 12-6" />
       <path className="dg-trace dg-draw" pathLength="1" style={{ '--dur': '4.8s' }} d="M22 76c8 0 10-18 18-20s8 8 14 6 6-14 14-16 10 20 18 18 6-10 14-10 10 14 18 14 8-6 12-6" />
       <path className="dg-playhead" d="M22 48V78" style={{ '--dur': '4.8s' }} />
-      <Box x={20} y={88} w={130} h={34} label="VEHICLE MODEL" sub="BATTERY + DRIVETRAIN" />
+      <Box x={20} y={88} w={130} h={34} label="VEHICLE MODEL" sub="BATTERY · DRIVETRAIN" />
       <path className="dg-wire" d="M85 122V132" />
-      <Box x={20} y={132} w={130} h={24} label="ENERGY (Wh/km)" variant="paper" labelY={141} />
+      <Box x={20} y={132} w={130} h={24} label="ENERGY · Wh/km" variant="paper" labelY={141} />
       <rect className="dg-meter-track" x="28" y="149" width="114" height="3" rx="1.5" />
       <rect className="dg-meter" x="28" y="149" width="114" height="3" rx="1.5" style={{ '--dur': '4.8s' }} />
       <text className="dg-sub" x="85" y="170" dy="0.35em">PIL-EVALUATED</text>
@@ -408,30 +408,30 @@ function EvPil() {
       <text className="dg-sub" x="184" y="106" dy="0.35em">SERIAL</text>
 
       <rect className="dg-boundary" x="208" y="14" width="182" height="172" rx="6" />
-      <text className="dg-sub dg-start" x="218" y="26" dy="0.35em">ESP32-S3 TARGET</text>
-      <Box x={220} y={38} w={158} h={38} label="SUPERVISOR, 10 Hz" sub="RULES vs SAC" variant="accent" />
+      <text className="dg-sub dg-start" x="218" y="26" dy="0.35em">ESP32-S3 · TARGET</text>
+      <Box x={220} y={38} w={158} h={38} label="SUPERVISOR · 10 Hz" sub="RULES vs SAC" variant="accent" />
       <Led cx={370} cy={45} dur={1} />
       <path className="dg-wire" d="M299 76V86" />
       <Packet x1={299} y1={76} x2={299} y2={86} dur={1} r={1.8} />
-      <Box x={220} y={86} w={158} h={34} label="SPEED LOOP, 100 Hz" sub="TRACKING CONTROL" variant="ink" />
+      <Box x={220} y={86} w={158} h={34} label="SPEED LOOP · 100 Hz" sub="TRACKING CONTROL" variant="ink" />
       <Led cx={370} cy={93} dur={0.2} variant="hot" />
       <path className="dg-wire" d="M259 120V130M339 120V130" />
       <Box x={220} y={130} w={78} h={30} label="KALMAN" sub="2-STATE" variant="paper" />
       <Box x={300} y={130} w={78} h={30} label="FAULT" sub="MONITOR" variant="paper" />
       <Led cx={371} cy={136} dur={2.4} variant="ok" r={2} />
-      <text className="dg-sub" x="299" y="174" dy="0.35em">POLICY 0.121 ms, 19.3 KB</text>
+      <text className="dg-sub" x="299" y="174" dy="0.35em">POLICY 0.121 ms · 19.3 KB</text>
     </>
   );
 }
 
 const DIAGRAMS = {
-  'ev-pil': { caption: 'Processor-in-the-loop setup', spec: '10 / 100 Hz over USB', Diagram: EvPil },
-  mak8u: { caption: 'Dual-core block diagram', spec: '50 / 100 MHz at 2:1', Diagram: Mak8u },
-  garuda: { caption: 'On-device inference path', spec: 'INT8 on a Hailo-8L', Diagram: Garuda },
+  'ev-pil': { caption: 'Processor-in-the-loop setup', spec: '10 / 100 Hz · USB', Diagram: EvPil },
+  mak8u: { caption: 'Dual-core block diagram', spec: '50 / 100 MHz · 2:1', Diagram: Mak8u },
+  garuda: { caption: 'On-device inference path', spec: '13 TOPS · INT8', Diagram: Garuda },
   breadth: { caption: 'Sensing-to-alert data path', spec: '104-feature RF', Diagram: Breadth },
-  thermal: { caption: 'Sensor bus to SCADA view', spec: '8 × DS18B20 to RS-485', Diagram: Thermal },
-  battery: { caption: 'Active charge redistribution', spec: 'ΔV from 1.3 V to near 0', Diagram: Battery },
-  'smart-factory': { caption: 'Machine telemetry to supervisor', spec: '13 machines', Diagram: SmartFactory },
+  thermal: { caption: 'Sensor bus to SCADA view', spec: '8 × DS18B20 · RS-485', Diagram: Thermal },
+  battery: { caption: 'Active charge redistribution', spec: 'ΔV 1.3 V → ≈ 0', Diagram: Battery },
+  'smart-factory': { caption: 'Machine telemetry to supervisor', spec: '13 machines · −89%', Diagram: SmartFactory },
 };
 
 // Animations only run while the figure is on screen.
@@ -454,7 +454,7 @@ function useOnScreen() {
   return [ref, onScreen];
 }
 
-export default function ProjectIllustration({ projectId }) {
+export default function ProjectIllustration({ projectId, figure }) {
   const [ref, onScreen] = useOnScreen();
   const entry = DIAGRAMS[projectId];
   if (!entry) return null;
@@ -468,6 +468,7 @@ export default function ProjectIllustration({ projectId }) {
         </svg>
       </div>
       <figcaption>
+        <span>{`Fig. ${String(figure).padStart(2, '0')}`}</span>
         <span>{caption}</span>
         <span>{spec}</span>
       </figcaption>

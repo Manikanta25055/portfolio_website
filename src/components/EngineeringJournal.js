@@ -9,11 +9,8 @@ import {
   PROJECTS,
   RESEARCH,
   SKILL_GROUPS,
-  STATS,
   UPCOMING_ROLE,
   PAST_ROLE,
-  HERO_FOCUS,
-  HERO_DOMAINS,
 } from '../data/portfolio';
 
 const NAV_ITEMS = [
@@ -106,33 +103,6 @@ function useActiveSection() {
   }, []);
 
   return [active, setActive];
-}
-
-function useReveal() {
-  useEffect(() => {
-    const elements = document.querySelectorAll('[data-reveal]');
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    if (reducedMotion || !('IntersectionObserver' in window)) {
-      elements.forEach((element) => element.classList.add('is-visible'));
-      return undefined;
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('is-visible');
-            observer.unobserve(entry.target);
-          }
-        });
-      },
-      { rootMargin: '0px 0px -8% 0px', threshold: 0.08 },
-    );
-
-    elements.forEach((element) => observer.observe(element));
-    return () => observer.disconnect();
-  }, []);
 }
 
 function useScrollProgress() {
@@ -331,15 +301,14 @@ function CommandPalette({ open, onClose }) {
                 >
                   <span>{item.label}</span>
                   {item.hint && <small>{item.hint}</small>}
-                  <i aria-hidden="true">↵</i>
                 </li>
               </React.Fragment>
             );
           })}
         </ul>
         <div className="palette-footer" aria-hidden="true">
-          <span><kbd>↑</kbd><kbd>↓</kbd> move</span>
-          <span><kbd>↵</kbd> open</span>
+          <span>Arrow keys to move</span>
+          <span><kbd>Enter</kbd> to open</span>
           <span><kbd>{PALETTE_SHORTCUT}</kbd> toggle</span>
         </div>
       </div>
@@ -387,7 +356,7 @@ function Header({ active, onNavigate, onOpenPalette }) {
           <span className="brand-mark">{PERSONAL.initials}</span>
           <span className="brand-copy">
             <strong>Veera Manikanta</strong>
-            <span>Hardware · Systems · Operations</span>
+            <span>Hardware, systems and operations</span>
           </span>
         </button>
 
@@ -404,7 +373,7 @@ function Header({ active, onNavigate, onOpenPalette }) {
             </button>
           ))}
           <a className="nav-resume" href={asset('/Gonugondla_Veera_Manikanta_Resume.pdf')} download>
-            Résumé <span aria-hidden="true">↓</span>
+            Résumé
           </a>
         </nav>
 
@@ -430,74 +399,14 @@ function Header({ active, onNavigate, onOpenPalette }) {
   );
 }
 
-function SectionHeading({ number, eyebrow, title, intro }) {
+function SectionHeading({ title, intro }) {
   return (
-    <div className="section-heading" data-reveal>
+    <div className="section-heading">
       <div>
-        <span className="section-index">{number} / {eyebrow}</span>
         <h2>{title}</h2>
       </div>
       {intro && <p>{intro}</p>}
     </div>
-  );
-}
-
-// Hand-drawn icon set: doubled pencil strokes, roughened by the #hand-drawn SVG filter.
-const HAND_ICONS = {
-  chip: (
-    <>
-      <path d="M7.2 6.8c3.4-.4 6.6-.3 9.9.1.4 3.4.3 6.8-.1 10.2-3.3.3-6.6.4-9.9-.1-.3-3.4-.3-6.8.1-10.2z" />
-      <path d="M9.8 9.6c1.5-.2 3-.1 4.5 0 .1 1.6.1 3.2-.1 4.8-1.5.1-3 .1-4.4-.1-.1-1.5-.1-3.1 0-4.7z" />
-      <path d="M9.5 6.6V3.8M12.1 6.5V3.6M14.6 6.7V3.9M9.4 17.3v2.9M12 17.4v2.8M14.7 17.2v3M6.9 9.6H4.1M7 12.2H3.9M6.9 14.6H4.2M17.2 9.5h2.7M17.1 12.1H20M17.2 14.7h2.8" />
-    </>
-  ),
-  eye: (
-    <>
-      <path d="M2.8 12.3c2.6-4.4 5.6-6.4 9.3-6.4 3.6 0 6.6 2.1 9.1 6.2-2.5 4.1-5.6 6.1-9.2 6.1-3.7 0-6.7-2-9.2-5.9z" />
-      <path d="M12.1 8.9c1.9 0 3.3 1.4 3.3 3.2 0 1.9-1.5 3.3-3.3 3.3-1.9 0-3.2-1.5-3.2-3.3.1-1.8 1.4-3.2 3.2-3.2z" />
-      <path d="M11.4 11.6c.4-.5 1-.5 1.3-.1" />
-    </>
-  ),
-  loop: (
-    <>
-      <path d="M18.6 9.1c-1.1-2.8-3.6-4.5-6.6-4.4-4 .1-7.1 3.3-7 7.3" />
-      <path d="M18.9 4.9l-.2 4.3-4.1-.6" />
-      <path d="M5.3 15c1.1 2.8 3.7 4.5 6.7 4.4 4-.2 7-3.4 6.9-7.4" />
-      <path d="M5 19.2l.2-4.3 4.2.6" />
-      <path d="M10.4 12.1c.5-1 1.3-1 1.7 0 .4 1 1.2 1 1.7 0" />
-    </>
-  ),
-  chart: (
-    <>
-      <path d="M3.9 3.8c-.1 5.4 0 10.8.2 16.2 5.3.2 10.6.2 15.9 0" />
-      <path d="M6.8 15.6l3.6-4.4 3 2.4 4.9-6.3" />
-      <path d="M15.6 7.1l2.8.2-.1 2.9" />
-    </>
-  ),
-  arrow: (
-    <>
-      <path d="M3 6.5c4.6-1.8 10.7-1.1 14.2 2.6 1.4 1.5 2.2 3.4 2.4 5.5" />
-      <path d="M16.6 12.4l3.1 3.2 2.3-3.9" />
-    </>
-  ),
-};
-
-function HandIcon({ name, className = '' }) {
-  return (
-    <svg className={`hand-icon ${className}`} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-      <g filter="url(#hand-drawn)">{HAND_ICONS[name]}</g>
-    </svg>
-  );
-}
-
-function HandDrawnFilter() {
-  return (
-    <svg className="hand-filter-defs" width="0" height="0" aria-hidden="true" focusable="false">
-      <filter id="hand-drawn" x="-10%" y="-10%" width="120%" height="120%">
-        <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" result="noise" />
-        <feDisplacementMap in="SourceGraphic" in2="noise" scale="0.9" xChannelSelector="R" yChannelSelector="G" />
-      </filter>
-    </svg>
   );
 }
 
@@ -566,17 +475,15 @@ const SIGNAL_STAGES = [
   {
     label: 'Silicon',
     proof: 'MAK8u dual-core MCU',
-    metric: '50 / 100 MHz cores',
+    metric: '50 and 100 MHz cores',
     project: 'mak8u',
-    icon: 'chip',
     Glyph: ClockGlyph,
   },
   {
     label: 'Edge AI',
     proof: 'Garuda on-device vision',
-    metric: '13 TOPS · INT8',
+    metric: '13 TOPS at INT8',
     project: 'garuda',
-    icon: 'eye',
     Glyph: VisionGlyph,
   },
   {
@@ -584,15 +491,13 @@ const SIGNAL_STAGES = [
     proof: 'EV energy control on ESP32-S3',
     metric: '0.121 ms policy step',
     project: 'ev-pil',
-    icon: 'loop',
     Glyph: ControlGlyph,
   },
   {
     label: 'Analytics & operations',
     proof: 'Boeing fleet analytics',
-    metric: 'F1 0.964 · 40+ h saved / month',
+    metric: 'F1 0.964, 40+ hours saved a month',
     section: 'experience',
-    icon: 'chart',
     Glyph: AnalyticsGlyph,
   },
 ];
@@ -607,25 +512,23 @@ function SignalPath() {
   };
 
   return (
-    <section className="signal-path" data-reveal aria-labelledby="signal-path-title">
+    <section className="signal-path" aria-labelledby="signal-path-title">
       <header className="signal-head">
-        <span className="signal-eyebrow">Signal path</span>
         <h2 id="signal-path-title">From a clock edge to a business decision.</h2>
-        <p>Four layers I have built and measured, each running live below. Open one to see the work behind it.</p>
-        <span className="hand-note" aria-hidden="true">they're running live <HandIcon name="arrow" /></span>
+        <p>Four layers I have built and measured. Open one to see the work behind it.</p>
       </header>
       <ol className="signal-stages">
-        {SIGNAL_STAGES.map((stage, index) => {
+        {SIGNAL_STAGES.map((stage) => {
           const { Glyph } = stage;
           return (
-            <li key={stage.label} className="signal-stage" style={{ '--i': index }}>
+            <li key={stage.label} className="signal-stage">
               <button type="button" onClick={() => open(stage)}>
                 <span className="signal-glyph"><Glyph /></span>
-                <span className="signal-index"><HandIcon name={stage.icon} />{String(index + 1).padStart(2, '0')}</span>
-                <strong>{stage.label}</strong>
-                <span className="signal-proof">{stage.proof}</span>
+                <span className="signal-text">
+                  <strong>{stage.label}</strong>
+                  <span className="signal-proof">{stage.proof}</span>
+                </span>
                 <span className="signal-metric">{stage.metric}</span>
-                <span className="signal-open" aria-hidden="true">{stage.project ? 'Open project ↗' : 'See experience ↓'}</span>
               </button>
             </li>
           );
@@ -633,32 +536,6 @@ function SignalPath() {
       </ol>
     </section>
   );
-}
-
-function useScrollCue() {
-  const [visible, setVisible] = useState(true);
-
-  useEffect(() => {
-    const update = () => setVisible(window.scrollY < 40);
-    update();
-    window.addEventListener('scroll', update, { passive: true });
-    return () => window.removeEventListener('scroll', update);
-  }, []);
-
-  return visible;
-}
-
-function useRotatingIndex(length, interval = 2800) {
-  const [index, setIndex] = useState(0);
-
-  useEffect(() => {
-    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduce || length < 2) return undefined;
-    const timer = window.setInterval(() => setIndex((current) => (current + 1) % length), interval);
-    return () => window.clearInterval(timer);
-  }, [length, interval]);
-
-  return index;
 }
 
 function RoleDeck() {
@@ -690,14 +567,13 @@ function RoleDeck() {
   ];
 
   return (
-    <div className="role-deck-wrap" data-reveal>
+    <div className="role-deck-wrap">
       <div className={`role-deck ${touched ? '' : 'is-idle'}`} onClick={shuffle}>
         <aside
           className={cardClass(0)}
           aria-hidden={top !== 0}
           aria-label={`${UPCOMING_ROLE.label} ${UPCOMING_ROLE.role} at ${UPCOMING_ROLE.company}`}
         >
-          <div className="upcoming-label"><span /> {UPCOMING_ROLE.label}</div>
           <div className="upcoming-logo-wrap">
             {logoFailed ? (
               <span className="goldman-fallback" aria-label="Goldman Sachs">Goldman<br />Sachs</span>
@@ -715,9 +591,7 @@ function RoleDeck() {
           <div className="upcoming-role">{UPCOMING_ROLE.role}</div>
           <div className="upcoming-company">@ {UPCOMING_ROLE.company}</div>
           <div className="upcoming-dates">
-            <span>Starts {UPCOMING_ROLE.start}</span>
-            <span aria-hidden="true">·</span>
-            <span>{UPCOMING_ROLE.duration}</span>
+            <span>Starts {UPCOMING_ROLE.start}, for {UPCOMING_ROLE.duration}</span>
           </div>
           <p>Joining Goldman Sachs with systems thinking, data analysis, and disciplined process improvement.</p>
         </aside>
@@ -727,7 +601,6 @@ function RoleDeck() {
           aria-hidden={top !== 1}
           aria-label={`${PAST_ROLE.label}: ${PAST_ROLE.role} at ${PAST_ROLE.company}, ${PAST_ROLE.period}. ${PAST_ROLE.offer}.`}
         >
-          <div className="upcoming-label upcoming-label-past"><span /> {PAST_ROLE.label}</div>
           <div className="upcoming-logo-wrap">
             {pastLogoFailed ? (
               <span className="boeing-fallback" aria-label="Boeing">BOEING</span>
@@ -743,10 +616,10 @@ function RoleDeck() {
             )}
           </div>
           <div className="upcoming-role">{PAST_ROLE.role}</div>
-          <div className="upcoming-company">@ {PAST_ROLE.company} · {PAST_ROLE.term}</div>
+          <div className="upcoming-company">@ {PAST_ROLE.company}, {PAST_ROLE.term}</div>
           <div className="role-back-meta">
             <div className="upcoming-dates"><span>{PAST_ROLE.period}</span></div>
-            <div className="ppo-badge"><span aria-hidden="true">✓</span> {PAST_ROLE.offer}</div>
+            <div className="ppo-badge">{PAST_ROLE.offer}</div>
           </div>
           <p>{PAST_ROLE.note}</p>
         </aside>
@@ -768,62 +641,28 @@ function RoleDeck() {
 }
 
 function Hero() {
-  const showScrollCue = useScrollCue();
-  const focusIndex = useRotatingIndex(HERO_FOCUS.length);
-
   return (
     <section id="home" className="hero-section">
-      <div className="hero-copy" data-reveal>
-        <div className="availability"><span /> Hyderabad, India</div>
-        <p className="hero-kicker">{PERSONAL.name}</p>
+      <div className="hero-copy">
         <h1 className="hero-title" aria-label="Engineering across the stack, proven by measurement.">
           <span className="hero-line" aria-hidden="true"><span>Engineering across</span></span>
           <span className="hero-line" aria-hidden="true"><span>the stack,</span></span>
-          <span className="hero-line" aria-hidden="true"><span><em>proven by measurement.</em></span></span>
+          <span className="hero-line hero-line-accent" aria-hidden="true"><span>proven by measurement.</span></span>
         </h1>
-        <p className="hero-rotator">
-          <span className="hero-rotator-label">Building</span>
-          <span className="hero-rotator-window" aria-live="off">
-            <span key={focusIndex} className="hero-rotator-word">{HERO_FOCUS[focusIndex]}</span>
-          </span>
-        </p>
         <p className="hero-summary">{PERSONAL.summary}</p>
         <p className="hero-summary hero-summary-note">{PERSONAL.summaryNote}</p>
-        <ul className="hero-domains" aria-label="Areas of work">
-          {HERO_DOMAINS.map((domain, index) => (
-            <li key={domain} style={{ '--i': index }}>{domain}</li>
-          ))}
-        </ul>
 
         <div className="hero-actions">
-          <a className="button button-primary" href={`mailto:${PERSONAL.email}`}>Start a conversation <span aria-hidden="true">↗</span></a>
+          <a className="button button-primary" href={`mailto:${PERSONAL.email}`}>Email me</a>
           <a className="button" href={asset('/Gonugondla_Veera_Manikanta_Resume.pdf')} target="_blank" rel="noreferrer">View résumé</a>
         </div>
 
-        <a
-          className={`scroll-cue ${showScrollCue ? '' : 'is-hidden'}`}
-          href="#experience"
-          aria-label="Scroll to experience"
-          tabIndex={showScrollCue ? 0 : -1}
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-            <path d="M6 9.5l6 6 6-6" />
-          </svg>
-        </a>
       </div>
 
       <RoleDeck />
 
       <SignalPath />
 
-      <div className="stat-strip" data-reveal>
-        {STATS.map((stat) => (
-          <div className="stat-item" key={stat.label}>
-            <strong>{stat.value}</strong>
-            <span>{stat.label}</span>
-          </div>
-        ))}
-      </div>
     </section>
   );
 }
@@ -832,16 +671,13 @@ function Experience() {
   return (
     <section id="experience" className="content-section">
       <SectionHeading
-        number="01"
-        eyebrow="Experience"
-        title="Work measured in outcomes."
+        title="Experience"
         intro="Engineering experience across aerospace analytics, digital design, industrial automation, and product development."
       />
       <div className="experience-list">
-        {EXPERIENCE.map((experience, index) => (
-          <article className="experience-item" key={`${experience.company}-${experience.period}`} data-reveal>
+        {EXPERIENCE.map((experience) => (
+          <article className="experience-item" key={`${experience.company}-${experience.period}`}>
             <div className="experience-rail">
-              <span>{String(index + 1).padStart(2, '0')}</span>
               <time>{experience.period}</time>
             </div>
             <div className="experience-body">
@@ -875,13 +711,13 @@ function PatentNote({ patent }) {
       </span>
       <span className="patent-text">
         <strong>Indian Patent Application</strong>
-        <span>{`No. ${patent.number} · ${patent.status}`}</span>
+        <span>{`No. ${patent.number}, ${patent.status.toLowerCase()}`}</span>
       </span>
     </div>
   );
 }
 
-function ProjectModal({ project, figure, onClose }) {
+function ProjectModal({ project, onClose }) {
   const [linkCopied, copyLink] = useCopy();
   const closeRef = useRef(null);
   const modalRef = useRef(null);
@@ -932,13 +768,12 @@ function ProjectModal({ project, figure, onClose }) {
         <div className="modal-scroll">
           <header className="modal-header">
             <div className="modal-meta">
-              <span className="project-badge">{project.badge}</span>
               <time>{project.period}</time>
             </div>
             <h2 id="project-modal-title">{project.title}</h2>
             <p className="modal-subtitle">{project.subtitle}</p>
           </header>
-          <ProjectIllustration projectId={project.id} figure={figure} />
+          <ProjectIllustration projectId={project.id} />
           <p className="modal-overview">{project.overview}</p>
           <PatentNote patent={project.patent} />
 
@@ -958,14 +793,14 @@ function ProjectModal({ project, figure, onClose }) {
           </div>
           <div className="modal-actions">
             {project.link && (
-              <a className="button button-primary" href={project.link} target="_blank" rel="noreferrer">View repository <span aria-hidden="true">↗</span></a>
+              <a className="button button-primary" href={project.link} target="_blank" rel="noreferrer">View repository</a>
             )}
             <button
               className="button copy-button"
               type="button"
               onClick={() => copyLink(`${SITE_URL}/#project/${project.id}`)}
             >
-              {linkCopied ? 'Link copied' : 'Copy link'} <span aria-hidden="true">{linkCopied ? '✓' : '⧉'}</span>
+              {linkCopied ? 'Link copied' : 'Copy link'}
             </button>
             <span className="visually-hidden" role="status">{linkCopied ? 'Link to this project copied' : ''}</span>
           </div>
@@ -1006,21 +841,17 @@ function Projects() {
   return (
     <section id="projects" className="content-section">
       <SectionHeading
-        number="02"
-        eyebrow="Selected systems"
-        title="Built, tested, and measured."
-        intro="Seven current projects, newest first, from the résumé and LinkedIn, with the performance figures and implementation details that matter."
+        title="Projects"
+        intro="Seven current projects, newest first, with the figures I measured and how each one was built."
       />
 
       <div className="project-grid">
-        {PROJECTS.map((project, index) => (
-          <button className="project-card" type="button" key={project.id} onClick={() => openProject(project)} data-reveal>
+        {PROJECTS.map((project) => (
+          <button className="project-card" type="button" key={project.id} onClick={() => openProject(project)}>
             <div className="project-card-top">
-              <span>P/{String(index + 1).padStart(2, '0')}</span>
               <time>{project.period}</time>
             </div>
-            <ProjectIllustration projectId={project.id} figure={index + 1} />
-            <span className="project-badge">{project.badge}</span>
+            <ProjectIllustration projectId={project.id} />
             <h3>{project.title}</h3>
             <p className="project-subtitle">{project.subtitle}</p>
             <p className="project-overview">{project.overview}</p>
@@ -1030,7 +861,7 @@ function Projects() {
                 <div key={metric.label}><strong>{metric.value}</strong><span>{metric.label}</span></div>
               ))}
             </div>
-            <div className="project-card-footer"><span>Read case study</span><span aria-hidden="true">↗</span></div>
+            <div className="project-card-footer"><span>Read case study</span></div>
           </button>
         ))}
       </div>
@@ -1038,7 +869,6 @@ function Projects() {
       {selectedProject && (
         <ProjectModal
           project={selectedProject}
-          figure={PROJECTS.indexOf(selectedProject) + 1}
           onClose={closeProject}
         />
       )}
@@ -1050,15 +880,12 @@ function Skills() {
   return (
     <section id="skills" className="content-section">
       <SectionHeading
-        number="03"
-        eyebrow="Technical skills"
-        title="Across the full hardware stack."
+        title="Technical skills"
         intro="Architecture, RTL, verification, implementation, embedded software, interfaces, and lab instrumentation."
       />
       <div className="skills-grid">
-        {SKILL_GROUPS.map((group, index) => (
-          <article className="skill-card" key={group.title} data-reveal>
-            <span className="skill-number">0{index + 1}</span>
+        {SKILL_GROUPS.map((group) => (
+          <article className="skill-card" key={group.title}>
             <h3>{group.title}</h3>
             <div className="skill-list">
               {group.items.map((item) => <span key={item}>{item}</span>)}
@@ -1074,14 +901,12 @@ function Education() {
   return (
     <section id="education" className="content-section">
       <SectionHeading
-        number="04"
-        eyebrow="Education"
-        title="Two programmes, pursued together."
+        title="Education"
         intro="An on-campus engineering degree at Manipal and an online electronic-systems degree at IIT Madras."
       />
       <div className="education-grid">
         {EDUCATION.map((education) => (
-          <article className="education-card" key={education.shortName} data-reveal>
+          <article className="education-card" key={education.shortName}>
             <div className="education-logo"><img src={asset(education.logo)} alt={`${education.shortName} logo`} /></div>
             <div className="education-copy">
               <div className="education-meta"><span>{education.shortName}</span><time>{education.period}</time></div>
@@ -1114,15 +939,13 @@ function Research() {
   return (
     <section id="research" className="content-section">
       <SectionHeading
-        number="05"
-        eyebrow="Research & recognition"
-        title="Ideas carried beyond the prototype."
+        title="Research and recognition"
         intro="Patent applications, peer-reviewed work in progress, certifications, and recognition."
       />
       <div className="research-layout">
         <div className="research-list">
           {RESEARCH.map((item) => (
-            <article className="research-item" key={item.title} data-reveal>
+            <article className="research-item" key={item.title}>
               <span>{item.type}</span>
               <div><h3>{item.title}</h3><p>{item.detail}</p></div>
               <strong>{item.status}</strong>
@@ -1130,18 +953,16 @@ function Research() {
           ))}
         </div>
 
-        <aside className="recognition-card" data-reveal>
-          <span className="section-index">Recognition</span>
-          <strong>1st Place</strong>
-          <h3>IITM Gadget Expo</h3>
-          <p>Best Low-Cost Solution for Project Garuda.</p>
+        <aside className="recognition-card">
+          <h3>First place at the IITM Gadget Expo</h3>
+          <p>Project Garuda won in the Best Low-Cost Solution category.</p>
         </aside>
       </div>
 
-      <div className="certification-list" data-reveal>
+      <div className="certification-list">
         <div className="certification-header">
           <div>
-            <span className="section-index">Certifications</span>
+            <h3 className="certification-title">Certifications</h3>
             <p>{filteredCertificates.length} credential{filteredCertificates.length === 1 ? '' : 's'}</p>
           </div>
           <label className="certificate-search">
@@ -1180,23 +1001,21 @@ function Contact() {
   const [emailCopied, copyEmail] = useCopy();
 
   return (
-    <section id="contact" className="contact-section" data-reveal>
-      <span className="section-index">06 / Contact</span>
+    <section id="contact" className="contact-section">
       <div className="contact-grid">
         <div>
-          <h2>Let’s build something<br /><em>that has to work.</em></h2>
-          <p>For engineering, systems, operations, and research conversations.</p>
+          <h2>Let’s build something<br /><span className="contact-accent">that has to work.</span></h2>
+          <p>I’m open to conversations about engineering, systems, operations and research work.</p>
           <button className="copy-pill" type="button" onClick={() => copyEmail(PERSONAL.email)}>
-            <span aria-hidden="true">{emailCopied ? '✓' : '⧉'}</span>
             {emailCopied ? 'Email copied' : 'Copy email address'}
           </button>
           <span className="visually-hidden" role="status">{emailCopied ? 'Email address copied' : ''}</span>
         </div>
         <div className="contact-links">
-          <a href={`mailto:${PERSONAL.email}`}><span>Email</span><strong>{PERSONAL.email}</strong><i>↗</i></a>
-          <a href={`https://${PERSONAL.linkedin}`} target="_blank" rel="noreferrer"><span>LinkedIn</span><strong>/in/veera-manikanta-gonugondla-349bb729a</strong><i>↗</i></a>
-          <a href={`https://${PERSONAL.github}`} target="_blank" rel="noreferrer"><span>GitHub</span><strong>@Manikanta25055</strong><i>↗</i></a>
-          <a href={`tel:${PERSONAL.phoneHref}`}><span>Phone</span><strong>{PERSONAL.phone}</strong><i>↗</i></a>
+          <a href={`mailto:${PERSONAL.email}`}><span>Email</span><strong>{PERSONAL.email}</strong></a>
+          <a href={`https://${PERSONAL.linkedin}`} target="_blank" rel="noreferrer"><span>LinkedIn</span><strong>/in/veera-manikanta-gonugondla-349bb729a</strong></a>
+          <a href={`https://${PERSONAL.github}`} target="_blank" rel="noreferrer"><span>GitHub</span><strong>@Manikanta25055</strong></a>
+          <a href={`tel:${PERSONAL.phoneHref}`}><span>Phone</span><strong>{PERSONAL.phone}</strong></a>
         </div>
       </div>
       <footer>
@@ -1211,7 +1030,6 @@ export default function EngineeringJournal() {
   const [active, setActive] = useActiveSection();
   const [paletteOpen, setPaletteOpen] = useState(false);
   const closePalette = useCallback(() => setPaletteOpen(false), []);
-  useReveal();
   usePaletteShortcut(setPaletteOpen);
 
   useEffect(() => {
@@ -1221,7 +1039,6 @@ export default function EngineeringJournal() {
 
   return (
     <div className="portfolio-shell">
-      <HandDrawnFilter />
       <a className="skip-link" href="#main-content">Skip to content</a>
       <Header active={active} onNavigate={setActive} onOpenPalette={() => setPaletteOpen(true)} />
       <CommandPalette open={paletteOpen} onClose={closePalette} />

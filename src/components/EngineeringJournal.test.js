@@ -47,7 +47,7 @@ describe('EngineeringJournal interface enhancements', () => {
     expect(document.documentElement.dataset.theme).toBeUndefined();
   });
 
-  test('shows the signal path from silicon to operations, each stage linked to real work', () => {
+  test('shows the signal path from silicon to operations, each stage linked to its project', () => {
     const stages = Array.from(container.querySelectorAll('.signal-stage strong'))
       .map((element) => element.textContent);
 
@@ -125,6 +125,19 @@ describe('EngineeringJournal interface enhancements', () => {
     });
 
     expect(goldman.classList.contains('is-top')).toBe(true);
+  });
+
+  test('keeps the theme free of the AI-template details removed in December 2026', () => {
+    const text = container.textContent;
+
+    expect(container.querySelector('[data-reveal]')).toBeNull();
+    expect(container.querySelector('em, i')).toBeNull();
+    expect(container.querySelector('.availability, .hero-rotator, .hero-domains, .stat-strip, .scroll-cue')).toBeNull();
+    expect(container.querySelector('.section-index, .project-badge, .skill-number, .hand-icon')).toBeNull();
+    expect(text).not.toMatch(/[·↗↘↙↖→←↵↓↑✦✨⧉]/);
+    expect(text).not.toMatch(/\b(real|quiet)\b/i);
+    expect(text).not.toMatch(/(^|[^\d.])0[1-9]\s*\//);
+    expect(text).not.toMatch(/P\/0\d|Fig\. ?\d/);
   });
 
   test('opens a project from a shareable #project link', () => {

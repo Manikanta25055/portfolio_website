@@ -18,7 +18,7 @@ export const UPCOMING_ROLE = {
   role: 'Corporate Treasury Operations',
   company: 'Goldman Sachs',
   start: '4 Jan 2027',
-  duration: '22 weeks',
+  duration: '26 weeks',
   label: 'Upcoming',
 };
 
@@ -33,29 +33,6 @@ export const PAST_ROLE = {
   offer: 'PPO secured',
   note: 'Built fleet-maintenance analytics and failure-prediction models; converted the internship into a pre-placement offer.',
 };
-
-export const HERO_FOCUS = [
-  'custom silicon, from ISA to RTL',
-  'edge AI that never leaves the device',
-  'EV energy control on a microcontroller',
-  'analytics that save engineering hours',
-  'treasury operations at Goldman Sachs',
-];
-
-export const HERO_DOMAINS = [
-  'RTL & computer architecture',
-  'Embedded systems & edge AI',
-  'Control & energy systems',
-  'Data, ML & analytics',
-  'Operations & finance',
-];
-
-export const STATS = [
-  { value: '7', label: 'Featured systems' },
-  { value: '2', label: 'Published patent applications' },
-  { value: '9', label: 'Certifications' },
-  { value: '1st', label: 'IITM Gadget Expo' },
-];
 
 export const EDUCATION = [
   {
@@ -134,7 +111,6 @@ export const PROJECTS = [
     title: 'EV Energy Management on a Microcontroller',
     subtitle: 'Processor-in-the-loop study on ESP32-S3',
     period: 'Aug 2026 - Present',
-    badge: 'Latest · Manuscript',
     overview: 'Rule-based and learned (Soft Actor-Critic) energy managers run on an ESP32-S3 as a 10 Hz supervisory task above a 100 Hz speed loop, while a laptop simulates the vehicle over USB serial. Every claim is labelled as measured on the board, evaluated in the loop, or host-simulated.',
     highlights: [
       'Traced an early 8.28% learned saving to a flaw in the vehicle model, which billed battery power at the capped ceiling while accelerating on uncapped torque; withdrew the claim and corrected the plant.',
@@ -158,7 +134,6 @@ export const PROJECTS = [
     title: 'MAK8u',
     subtitle: 'Asymmetric dual-core microcontroller',
     period: 'Jun 2025 - Present',
-    badge: 'Custom ISA + RTL',
     overview: 'A dual-core 8-bit microcontroller built from its own 54-instruction ISA. One core runs five stages at 50 MHz for predictable timing, the other seven at 100 MHz for throughput, and one MMCM holds both at an exact 2:1 ratio so the boundary between them closes under static timing analysis rather than through a synchronizer.',
     highlights: [
       'Both clocks close post-route with WNS +0.452 ns and +0.480 ns and positive hold slack, in 8,823 LUTs and 7,619 registers on an Artix-7.',
@@ -183,7 +158,6 @@ export const PROJECTS = [
     title: 'Project Garuda',
     subtitle: 'Edge-AI home security & surveillance',
     period: 'Jan 2025 - Present',
-    badge: 'IITM Gadget Expo - 1st place',
     overview: 'A fully local surveillance stack: detection runs on-device, no cloud is required, and no video leaves the home.',
     highlights: [
       'INT8-quantized YOLOv8s inference reaches 52.2 FPS at 18.4 ms latency and 0.854 mAP@0.5.',
@@ -205,7 +179,6 @@ export const PROJECTS = [
     title: 'Project bREADth',
     subtitle: 'Non-invasive multi-modal patient monitor',
     period: 'Mar 2025 - Present',
-    badge: 'Patent published',
     overview: 'A wearable monitor for continuous vital signs and early-collapse detection, paired with a macOS app for multi-patient floor-plan tracking.',
     highlights: [
       'An embedded Random Forest detects falls from 104 features; a local RAG agent supports vital-sign diagnostics and clinical-handbook queries.',
@@ -214,9 +187,6 @@ export const PROJECTS = [
     ],
     metrics: [
       { value: '104', label: 'model features' },
-      { value: 'Local', label: 'RAG diagnostics' },
-      { value: 'Multi', label: 'modal sensing' },
-      { value: 'IEEE', label: 'under review' },
     ],
     stack: ['Sensor Fusion', 'DSP', 'SwiftUI', 'MQTT', 'scikit-learn'],
     patent: { number: '202541059846', status: 'Published Aug 2026' },
@@ -227,17 +197,13 @@ export const PROJECTS = [
     title: '8-Channel Thermal Profiling',
     subtitle: 'Industrial heatmap and hotspot analysis',
     period: 'Feb 2025',
-    badge: 'Industrial monitoring',
     overview: 'Eight DS18B20 sensors on a single 1-Wire GPIO feed an ESP32-S3, exposed as a MODBUS RTU slave over RS-485.',
     highlights: [
       'A macOS SCADA dashboard provides live 2D heatmaps, 3D surface plots, hotspot analysis, and CSV logging.',
-      'A real-time Isolation Forest detects thermal anomalies.',
+      'An Isolation Forest flags thermal anomalies as readings arrive.',
     ],
     metrics: [
       { value: '8', label: 'temperature channels' },
-      { value: '1-Wire', label: 'sensor bus' },
-      { value: 'RS-485', label: 'field bus' },
-      { value: 'Live', label: 'anomaly detection' },
     ],
     stack: ['ESP32-S3', 'DS18B20', 'MODBUS RTU', 'RS-485', 'Python', 'PyQt5', 'scikit-learn', 'SwiftUI'],
     link: 'https://github.com/Manikanta25055/Thermal_Profiling',
@@ -247,7 +213,6 @@ export const PROJECTS = [
     title: 'Active Battery Cell Equalization',
     subtitle: 'Bidirectional flyback BMS for EV applications',
     period: 'Sep 2025 - Oct 2025',
-    badge: 'Power electronics',
     overview: 'An active battery-management system that moves charge between series-connected Li-ion cells instead of dissipating it resistively.',
     highlights: [
       'A proportional duty-cycle controller with dynamic threshold monitoring drives peak inter-cell divergence from about 1.3 V to near zero.',
@@ -256,8 +221,6 @@ export const PROJECTS = [
     metrics: [
       { value: '~1.3 V', label: 'initial divergence' },
       { value: '~0 V', label: 'final divergence' },
-      { value: 'Active', label: 'energy transfer' },
-      { value: 'Dynamic', label: 'threshold control' },
     ],
     stack: ['MATLAB', 'Simulink', 'Power Electronics', 'BMS'],
     link: 'https://github.com/Manikanta25055/Active_Battery_cell_Equalisation',
@@ -267,7 +230,6 @@ export const PROJECTS = [
     title: 'Smart Factory with IoT',
     subtitle: 'Live industrial automation monitoring',
     period: 'Sep 2025 - Oct 2025',
-    badge: 'Factory automation',
     overview: 'A continuous machine-status monitoring system that consolidates an instrumented factory floor into one live supervisor view.',
     highlights: [
       'Covered 13 machines and reduced manual status-check time by 89%.',
@@ -277,8 +239,6 @@ export const PROJECTS = [
     metrics: [
       { value: '13', label: 'machines monitored' },
       { value: '89%', label: 'less check time' },
-      { value: 'Live', label: 'supervisor view' },
-      { value: 'IoT', label: 'factory telemetry' },
     ],
     stack: ['Industrial IoT', 'Sensors', 'Data Acquisition', 'Monitoring', 'Validation'],
     link: null,

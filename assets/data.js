@@ -24,7 +24,7 @@ window.PORTFOLIO_DATA = {
   ],
   education: [
     { inst: 'MIT Manipal', deg: 'BTech, Electrical & Electronics', cgpa: '8.02', sem: 'Sem 6 of 8', minor: 'Computational Intelligence', years: '2023 — 2027' },
-    { inst: 'IIT Madras', deg: 'BS, Electronic Systems (Online)', cgpa: '7.33', sem: 'Diploma Phase', minor: null, years: '2023 — 2027' },
+    { inst: 'IIT Madras', deg: 'BS, Electronic Systems (Online)', cgpa: '7.07', sem: 'Diploma Phase', minor: null, years: '2023 — 2027' },
   ],
   experience: [
     { role: 'Project Intern', co: 'Apsis Solutions', loc: 'Bangalore', period: 'Jul — Sep 2025', bullets: ['IoT solutions across FMCG, banking, supply chain, telecom.', 'Led integration across cross-vendor sensor stacks.'], skills: ['IoT', 'Industry', 'Leadership'] },

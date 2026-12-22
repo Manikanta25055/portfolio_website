@@ -1,4 +1,5 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
+import { prefersReducedMotion, useOnScreen } from './motion';
 
 // Technical schematics for each project, drawn on a 400 x 200 canvas.
 
@@ -430,38 +431,71 @@ const DIAGRAMS = {
   'smart-factory': { caption: 'Machine telemetry to supervisor', spec: '13 machines', Diagram: SmartFactory },
 };
 
-// Animations only run while the figure is on screen.
-function useOnScreen() {
-  const ref = useRef(null);
-  const [onScreen, setOnScreen] = useState(false);
+const SLOW = 0.15;
 
-  useEffect(() => {
-    const node = ref.current;
-    if (!node) return undefined;
-    if (!('IntersectionObserver' in window)) {
-      setOnScreen(true);
-      return undefined;
-    }
-    const observer = new IntersectionObserver(([entry]) => setOnScreen(entry.isIntersecting), { rootMargin: '80px' });
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, []);
+// Slows every animation in a figure while the pointer is over it, easing between
+// speeds so packets brake and pick up again rather than switching rate.
+function useSlowMotion() {
+  const speed = useRef(1);
+  const frame = useRef(0);
 
-  return [ref, onScreen];
+  useEffect(() => () => window.cancelAnimationFrame(frame.current), []);
+
+  return (svg, target) => {
+    if (!svg?.getAnimations || prefersReducedMotion()) return;
+    const animations = svg.getAnimations({ subtree: true });
+    window.cancelAnimationFrame(frame.current);
+    const step = () => {
+      speed.current += (target - speed.current) * 0.14;
+      if (Math.abs(target - speed.current) < 0.01) speed.current = target;
+      animations.forEach((animation) => { animation.playbackRate = speed.current; });
+      if (speed.current !== target) frame.current = window.requestAnimationFrame(step);
+    };
+    step();
+  };
 }
 
 export default function ProjectIllustration({ projectId }) {
   const [ref, onScreen] = useOnScreen();
+  const canvasRef = useRef(null);
+  const readoutRef = useRef(null);
+  const setSpeed = useSlowMotion();
   const entry = DIAGRAMS[projectId];
   if (!entry) return null;
   const { caption, spec, Diagram } = entry;
 
+  // A probe over the drawing, reading out the canvas coordinates it points at.
+  const onProbe = (event) => {
+    if (event.pointerType === 'touch') return;
+    const canvas = canvasRef.current;
+    const box = canvas.getBoundingClientRect();
+    const x = Math.min(Math.max((event.clientX - box.left) / box.width, 0), 1);
+    const y = Math.min(Math.max((event.clientY - box.top) / box.height, 0), 1);
+    canvas.style.setProperty('--probe-x', `${x * box.width}px`);
+    canvas.style.setProperty('--probe-y', `${y * box.height}px`);
+    canvas.classList.toggle('probe-flip', x > 0.7);
+    readoutRef.current.textContent = `${Math.round(x * 400)}, ${Math.round(y * 200)}`;
+    if (!canvas.classList.contains('is-probed')) {
+      canvas.classList.add('is-probed');
+      setSpeed(canvas.querySelector('svg'), SLOW);
+    }
+  };
+  const onProbeEnd = () => {
+    const canvas = canvasRef.current;
+    if (!canvas.classList.contains('is-probed')) return;
+    canvas.classList.remove('is-probed');
+    setSpeed(canvas.querySelector('svg'), 1);
+  };
+
   return (
     <figure ref={ref} className={`project-illustration visual-${projectId}${onScreen ? ' is-live' : ''}`} aria-hidden="true">
-      <div className="figure-canvas">
+      <div ref={canvasRef} className="figure-canvas" onPointerMove={onProbe} onPointerLeave={onProbeEnd}>
         <svg viewBox="0 0 400 200" focusable="false" preserveAspectRatio="xMidYMid meet">
           <Diagram />
         </svg>
+        <span className="probe probe-v" />
+        <span className="probe probe-h" />
+        <span ref={readoutRef} className="probe-readout" />
       </div>
       <figcaption>
         <span>{caption}</span>

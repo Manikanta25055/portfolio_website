@@ -26,11 +26,14 @@ A single-page React 18 portfolio (Create React App, `react-scripts` 5). There is
   - `EDUCATION`, `EXPERIENCE`, `PROJECTS`, `SKILL_GROUPS`, `RESEARCH`, `CERTIFICATIONS`
 - **`EngineeringJournal.js`** contains every section component plus small hooks:
   - `useActiveSection`: IntersectionObserver that drives nav highlighting
-  - `useScrollProgress`, `useHeaderVisibility`: the header hides while scrolling down
+  - `useScrollProgress` (moves the header rule through a ref and places one tick per section), `useHeaderVisibility`: the header hides while scrolling down
   - `useCopy` / `copyText`: clipboard with a legacy fallback (copy email, copy project link)
   - `CommandPalette` + `usePaletteShortcut`: ⌘K / Ctrl K quick navigation over sections, projects and actions; opened from the header search pill too
-  - `RoleDeck`: the stacked Goldman Sachs / Boeing cards in the hero that shuffle on click
+  - `RoleDeck`: the stacked Goldman Sachs / Boeing cards in the hero. Click to shuffle, or drag and throw. The pose lives in CSS variables (`--x`, `--y`, `--tilt`, `--lift`, `--side`)
+  - `morphFigure`: view transition that carries a project's drawing between its card and the modal
+  - `projectsUsing`: matches a skill to project `stack` entries, so linked skills are derived from the data
   - `SignalPath`: the "From a clock edge to a business decision" panel under the hero. `SIGNAL_STAGES` has four stages shown as rows, each with a live mini SVG (`ClockGlyph`, `VisionGlyph`, `ControlGlyph`, `AnalyticsGlyph`), and each opens a project or section
+- **`motion.js`** holds the shared motion helpers: `useGlide` (one highlight that travels between list items), `useReflow` (height and row animation when a list changes), `RollLabel` (two-state button label), `MeasuredWord` (the headline word with a dimension line showing its rendered width), `useOnScreen`, `prefersReducedMotion`.
 - Projects open from shareable links `/#project/<id>` (`projectFromHash`); opening a card sets the hash and closing clears it.
 - **`ProjectDiagrams.js`** draws an SVG schematic (400×200 viewBox) for each project:
   - Diagrams are built from the `Box`, `Arrow` and `WindowChrome` primitives and `dg-*` CSS classes.
@@ -60,13 +63,17 @@ A single-page React 18 portfolio (Create React App, `react-scripts` 5). There is
 - Design tokens are CSS variables at the top of the file:
   - Paper background: `--paper` `#f4efe6`. Ink: `--ink` `#151515`, with `--muted` and `--subtle`. Lines: `--line`.
   - **Accent `--red` `#b62f21`**, used for highlights, active states and the hero's accent line (upright, never italic).
-  - Fonts: `--sans` (Space Grotesk), `--serif` (Fraunces) and `--hand` (Caveat, for handwritten notes only).
-  - Easing: `--ease-out` `cubic-bezier(0.22, 1, 0.36, 1)`.
+  - Fonts: `--sans` (Space Grotesk) and `--serif` (Fraunces, loaded as a variable font, weights 400 to 800).
+  - Easing: `--ease-out`, `--settle` (things that travel, no overshoot) and `--spring` (things pressed or let go, small overshoot). The last two are `linear()` springs with a cubic-bezier fallback.
 - Use the variables, not hard-coded colours. For translucent accents, use `rgba(182, 47, 33, α)`.
 - Animations are plain CSS keyframes and transitions, with no JS animation library:
   - diagram packets, LEDs, drawing traces, pipeline steps (see Projects)
-  - signal-path glyphs (`sg-*`)
-  - modal-in
+  - signal-path glyphs (`sg-*`), paused off screen
+  - modal-in, deck shuffle, view transitions
+- New motion should answer something the visitor does. Do not add hover-lift on cards; cards show corner registration marks instead.
+- The build sorts CSS declarations, so write `animation-timeline` with animation longhands, never next to the `animation` shorthand.
+- Small text is sentence case, 12px or larger. No tracked-out capitals (diagram labels excepted).
+- **Phones (≤840px) have their own layout:** the header is a dock at the bottom, projects are a swipeable row with a position rule, and the modal is a bottom sheet with a pull handle (≤600px). Experience entries show one point until expanded (≤600px).
 - Every animation must be disabled in the `@media (prefers-reduced-motion: reduce)` block. `prefers-contrast` and `prefers-reduced-transparency` are handled there too.
 
 ## Design theme

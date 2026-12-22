@@ -1,6 +1,8 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import goldmanSachsLogo from '../assets/goldman-sachs.png';
 import ProjectIllustration from './ProjectDiagrams';
+import { MeasuredWord, RollLabel, prefersReducedMotion, useGlide, useOnScreen, useReflow } from './motion';
 import {
   CERTIFICATIONS,
   EDUCATION,
@@ -105,31 +107,50 @@ function useActiveSection() {
   return [active, setActive];
 }
 
+// Drives the header rule directly (no re-render per scroll event) and reports
+// where each section starts, so the rule can carry a tick per section.
 function useScrollProgress() {
-  const [progress, setProgress] = useState(0);
+  const barRef = useRef(null);
+  const [ticks, setTicks] = useState([]);
 
   useEffect(() => {
     let frame;
+    const scrollable = () => document.documentElement.scrollHeight - window.innerHeight;
     const update = () => {
-      const scrollable = document.documentElement.scrollHeight - window.innerHeight;
-      setProgress(scrollable > 0 ? Math.min(window.scrollY / scrollable, 1) : 0);
+      const range = scrollable();
+      const progress = range > 0 ? Math.min(Math.max(window.scrollY / range, 0), 1) : 0;
+      if (barRef.current) barRef.current.style.transform = `scaleX(${progress})`;
       frame = undefined;
     };
     const requestUpdate = () => {
       if (!frame) frame = window.requestAnimationFrame(update);
     };
+    const placeTicks = () => {
+      const range = scrollable();
+      if (range <= 0) return;
+      const next = NAV_ITEMS.slice(1).map(({ id }) => {
+        const top = (document.getElementById(id)?.getBoundingClientRect().top ?? 0) + window.scrollY - 92;
+        return Math.round(Math.min(Math.max(top / range, 0), 1) * 1000) / 10;
+      });
+      setTicks((current) => (current.join() === next.join() ? current : next));
+      requestUpdate();
+    };
 
     update();
+    placeTicks();
     window.addEventListener('scroll', requestUpdate, { passive: true });
-    window.addEventListener('resize', requestUpdate);
+    window.addEventListener('resize', placeTicks);
+    const observer = 'ResizeObserver' in window ? new ResizeObserver(placeTicks) : null;
+    observer?.observe(document.body);
     return () => {
       window.removeEventListener('scroll', requestUpdate);
-      window.removeEventListener('resize', requestUpdate);
+      window.removeEventListener('resize', placeTicks);
+      observer?.disconnect();
       if (frame) window.cancelAnimationFrame(frame);
     };
   }, []);
 
-  return progress;
+  return [barRef, ticks];
 }
 
 function useHeaderVisibility(menuOpen) {
@@ -198,7 +219,7 @@ function CommandPalette({ open, onClose }) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [, copyEmail] = useCopy();
   const inputRef = useRef(null);
-  const listRef = useRef(null);
+  const { ref: listRef, follow } = useGlide("[role='option']", "[aria-selected='true']");
   const items = useRef(null);
   if (!items.current) items.current = buildPaletteItems(copyEmail);
 
@@ -223,7 +244,11 @@ function CommandPalette({ open, onClose }) {
 
   useEffect(() => {
     listRef.current?.querySelector('[aria-selected="true"]')?.scrollIntoView?.({ block: 'nearest' });
-  }, [activeIndex]);
+  }, [activeIndex, listRef]);
+
+  useLayoutEffect(() => {
+    if (open) follow(null);
+  }, [open, activeIndex, query, follow]);
 
   if (!open) return null;
 
@@ -284,6 +309,7 @@ function CommandPalette({ open, onClose }) {
           <kbd>Esc</kbd>
         </div>
         <ul id="palette-list" ref={listRef} className="palette-list" role="listbox" aria-label="Results">
+          <li className="glide" role="presentation" aria-hidden="true" />
           {results.length === 0 && <li className="palette-empty" role="presentation">No matches</li>}
           {results.map((item, index) => {
             const header = item.group !== lastGroup ? item.group : null;
@@ -331,8 +357,11 @@ function usePaletteShortcut(setOpen) {
 
 function Header({ active, onNavigate, onOpenPalette }) {
   const [open, setOpen] = useState(false);
-  const scrollProgress = useScrollProgress();
+  const [progressRef, ticks] = useScrollProgress();
   const hidden = useHeaderVisibility(open);
+  const { ref: navRef, follow, handlers } = useGlide('button', '.is-active');
+
+  useLayoutEffect(() => follow(null), [active, follow]);
 
   useEffect(() => {
     if (!open) return undefined;
@@ -356,11 +385,13 @@ function Header({ active, onNavigate, onOpenPalette }) {
           <span className="brand-mark">{PERSONAL.initials}</span>
           <span className="brand-copy">
             <strong>Veera Manikanta</strong>
-            <span>Hardware, systems and operations</span>
+            <span className="brand-role">Hardware, systems and operations</span>
+            <span key={active} className="brand-where" aria-hidden="true">{NAV_ITEMS.find((item) => item.id === active)?.label}</span>
           </span>
         </button>
 
-        <nav id="primary-navigation" className={`primary-nav ${open ? 'is-open' : ''}`} aria-label="Primary navigation">
+        <nav ref={navRef} id="primary-navigation" className={`primary-nav ${open ? 'is-open' : ''}`} aria-label="Primary navigation" {...handlers}>
+          <span className="glide" aria-hidden="true" />
           {NAV_ITEMS.map((item) => (
             <button
               key={item.id}
@@ -390,11 +421,14 @@ function Header({ active, onNavigate, onOpenPalette }) {
             aria-controls="primary-navigation"
             onClick={() => setOpen((value) => !value)}
           >
-            <span aria-hidden="true">{open ? 'Close' : 'Menu'}</span>
+            <RollLabel on={open} idle="Menu" done="Close" />
           </button>
         </div>
       </div>
-      <span className="scroll-progress" style={{ transform: `scaleX(${scrollProgress})` }} aria-hidden="true" />
+      <div className="scroll-rule" aria-hidden="true">
+        <span ref={progressRef} className="scroll-progress" />
+        {ticks.map((left, index) => <span key={NAV_ITEMS[index + 1].id} className="scroll-tick" style={{ left: `${left}%` }} />)}
+      </div>
     </header>
   );
 }
@@ -503,6 +537,9 @@ const SIGNAL_STAGES = [
 ];
 
 function SignalPath() {
+  const [panelRef, onScreen] = useOnScreen();
+  const { ref: listRef, handlers } = useGlide('button');
+
   const open = (stage) => {
     if (stage.project) {
       window.location.hash = `project/${stage.project}`;
@@ -512,11 +549,13 @@ function SignalPath() {
   };
 
   return (
-    <section className="signal-path" aria-labelledby="signal-path-title">
+    <section ref={panelRef} className={`signal-path${onScreen ? ' is-live' : ''}`} aria-labelledby="signal-path-title">
       <header className="signal-head">
         <h2 id="signal-path-title">From a clock edge to a business decision.</h2>
         <p>Four layers I have built and measured. Open one to see the work behind it.</p>
       </header>
+      <div ref={listRef} className="signal-list" {...handlers}>
+      <span className="glide" aria-hidden="true" />
       <ol className="signal-stages">
         {SIGNAL_STAGES.map((stage) => {
           const { Glyph } = stage;
@@ -534,6 +573,7 @@ function SignalPath() {
           );
         })}
       </ol>
+      </div>
     </section>
   );
 }
@@ -544,12 +584,87 @@ function RoleDeck() {
   const [logoFailed, setLogoFailed] = useState(false);
   const [pastLogoFailed, setPastLogoFailed] = useState(false);
 
-  const show = (index) => {
+  const [shuffling, setShuffling] = useState(false);
+  const deckRef = useRef(null);
+  const drag = useRef(null);
+  const dragged = useRef(false);
+
+  // The deck is posed through CSS variables: where the top card is, how far it is
+  // tilted, how far the lower card has risen, and which side it leaves by.
+  const pose = (values) => {
+    Object.entries(values).forEach(([name, value]) => deckRef.current?.style.setProperty(`--${name}`, value));
+  };
+  const REST = { x: '0px', y: '0px', tilt: '0deg', lift: 0 };
+
+  const show = (index, thrown = false) => {
     if (index === top) return;
+    if (!thrown) pose({ ...REST, side: -1 });
     setTouched(true);
     setTop(index);
+    if (prefersReducedMotion()) pose(REST);
+    else setShuffling(true);
   };
-  const shuffle = () => show(top === 0 ? 1 : 0);
+  const shuffle = () => {
+    if (dragged.current) {
+      dragged.current = false;
+      return;
+    }
+    show(top === 0 ? 1 : 0);
+  };
+
+  const onShuffleEnd = (event) => {
+    if (event.animationName !== 'deck-out') return;
+    pose(REST);
+    setShuffling(false);
+  };
+
+  const onPointerDown = (event) => {
+    dragged.current = false;
+    if (shuffling || event.button > 0) return;
+    const box = deckRef.current.getBoundingClientRect();
+    // held above the middle it tilts one way, below the middle the other
+    const grip = event.clientY < box.top + box.height / 2 ? 1 : -1;
+    drag.current = { id: event.pointerId, x: event.clientX, y: event.clientY, grip, lastX: event.clientX, lastT: event.timeStamp, speed: 0 };
+  };
+
+  const onPointerMove = (event) => {
+    const held = drag.current;
+    if (!held || held.id !== event.pointerId) return;
+    const dx = event.clientX - held.x;
+    if (!dragged.current) {
+      if (Math.abs(dx) < 6) return;
+      dragged.current = true;
+      deckRef.current.setPointerCapture?.(event.pointerId);
+      deckRef.current.classList.add('is-dragging');
+    }
+    const elapsed = event.timeStamp - held.lastT;
+    if (elapsed > 0) held.speed = held.speed * 0.4 + ((event.clientX - held.lastX) / elapsed) * 0.6;
+    held.lastX = event.clientX;
+    held.lastT = event.timeStamp;
+    pose({
+      x: `${dx}px`,
+      y: `${(event.clientY - held.y) * 0.3}px`,
+      tilt: `${(dx * 0.035 * held.grip).toFixed(2)}deg`,
+      lift: Math.min(Math.abs(dx) / 180, 1).toFixed(3),
+    });
+  };
+
+  const onPointerEnd = (event) => {
+    const held = drag.current;
+    if (!held || held.id !== event.pointerId) return;
+    drag.current = null;
+    if (!dragged.current) return;
+    deckRef.current.classList.remove('is-dragging');
+    const dx = event.clientX - held.x;
+    const resting = event.timeStamp - held.lastT > 80;
+    const flicked = !resting && Math.abs(held.speed) > 0.45 && Math.sign(held.speed) === Math.sign(dx);
+    if (event.type !== 'pointercancel' && (Math.abs(dx) > 110 || flicked)) {
+      pose({ side: Math.sign(dx) });
+      show(top === 0 ? 1 : 0, true);
+    } else {
+      pose(REST);
+    }
+  };
 
   const cardClass = (index) => {
     const isTop = index === top;
@@ -557,7 +672,7 @@ function RoleDeck() {
       'upcoming-card deck-card',
       index === 0 ? 'deck-card-goldman' : 'deck-card-boeing',
       isTop ? 'is-top' : 'is-under',
-      touched ? (isTop ? 'shuffle-in' : 'shuffle-out') : '',
+      shuffling ? (isTop ? 'shuffle-in' : 'shuffle-out') : '',
     ].filter(Boolean).join(' ');
   };
 
@@ -568,7 +683,16 @@ function RoleDeck() {
 
   return (
     <div className="role-deck-wrap">
-      <div className={`role-deck ${touched ? '' : 'is-idle'}`} onClick={shuffle}>
+      <div
+        ref={deckRef}
+        className={`role-deck ${touched ? '' : 'is-idle'}`}
+        onClick={shuffle}
+        onAnimationEnd={onShuffleEnd}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerEnd}
+        onPointerCancel={onPointerEnd}
+      >
         <aside
           className={cardClass(0)}
           aria-hidden={top !== 0}
@@ -583,6 +707,7 @@ function RoleDeck() {
                 alt="Goldman Sachs"
                 width="186"
                 height="78"
+                draggable="false"
                 decoding="sync"
                 onError={() => setLogoFailed(true)}
               />
@@ -610,6 +735,7 @@ function RoleDeck() {
                 alt="Boeing"
                 width="186"
                 height="43"
+                draggable="false"
                 decoding="async"
                 onError={() => setPastLogoFailed(true)}
               />
@@ -647,9 +773,9 @@ function Hero() {
         <h1 className="hero-title" aria-label="Engineering across the stack, proven by measurement.">
           <span className="hero-line" aria-hidden="true"><span>Engineering across</span></span>
           <span className="hero-line" aria-hidden="true"><span>the stack,</span></span>
-          <span className="hero-line hero-line-accent" aria-hidden="true"><span>proven by measurement.</span></span>
+          <span className="hero-line hero-line-accent" aria-hidden="true"><span>proven by <MeasuredWord>measurement.</MeasuredWord></span></span>
         </h1>
-        <p className="hero-summary">{PERSONAL.summary}</p>
+        <p className="hero-summary hero-summary-lead">{PERSONAL.summary}</p>
         <p className="hero-summary hero-summary-note">{PERSONAL.summaryNote}</p>
 
         <div className="hero-actions">
@@ -667,6 +793,39 @@ function Hero() {
   );
 }
 
+function ExperienceItem({ experience }) {
+  const [open, setOpen] = useState(false);
+  const listRef = useReflow(open);
+
+  return (
+    <article className="experience-item">
+      <div className="experience-rail">
+        <time>{experience.period}</time>
+      </div>
+      <div className="experience-body">
+        <div className="experience-title-row">
+          <div>
+            <h3>{experience.role}</h3>
+            <p className="company-name">{experience.company}</p>
+          </div>
+          {experience.logo && <img className="company-logo" src={asset(experience.logo)} alt="Boeing" />}
+        </div>
+        <ul ref={listRef} className={open ? 'is-open' : ''}>
+          {experience.bullets.map((bullet, index) => <li key={bullet} data-row={index}>{bullet}</li>)}
+        </ul>
+        {/* phones only: the list starts with its first point */}
+        <button className="text-button experience-more" type="button" aria-expanded={open} onClick={() => setOpen((value) => !value)}>
+          {open ? 'Show less' : `Show ${experience.bullets.length - 1} more`}
+          <span className="visually-hidden">{` about ${experience.company}`}</span>
+        </button>
+        <div className="tag-list">
+          {experience.skills.map((skill) => <span key={skill}>{skill}</span>)}
+        </div>
+      </div>
+    </article>
+  );
+}
+
 function Experience() {
   return (
     <section id="experience" className="content-section">
@@ -676,26 +835,7 @@ function Experience() {
       />
       <div className="experience-list">
         {EXPERIENCE.map((experience) => (
-          <article className="experience-item" key={`${experience.company}-${experience.period}`}>
-            <div className="experience-rail">
-              <time>{experience.period}</time>
-            </div>
-            <div className="experience-body">
-              <div className="experience-title-row">
-                <div>
-                  <h3>{experience.role}</h3>
-                  <p className="company-name">{experience.company}</p>
-                </div>
-                {experience.logo && <img className="company-logo" src={asset(experience.logo)} alt="Boeing" />}
-              </div>
-              <ul>
-                {experience.bullets.map((bullet) => <li key={bullet}>{bullet}</li>)}
-              </ul>
-              <div className="tag-list">
-                {experience.skills.map((skill) => <span key={skill}>{skill}</span>)}
-              </div>
-            </div>
-          </article>
+          <ExperienceItem key={`${experience.company}-${experience.period}`} experience={experience} />
         ))}
       </div>
     </section>
@@ -711,7 +851,7 @@ function PatentNote({ patent }) {
       </span>
       <span className="patent-text">
         <strong>Indian Patent Application</strong>
-        <span>{`No. ${patent.number}, ${patent.status.toLowerCase()}`}</span>
+        <span>{`No. ${patent.number}, ${patent.status.charAt(0).toLowerCase()}${patent.status.slice(1)}`}</span>
       </span>
     </div>
   );
@@ -721,6 +861,45 @@ function ProjectModal({ project, onClose }) {
   const [linkCopied, copyLink] = useCopy();
   const closeRef = useRef(null);
   const modalRef = useRef(null);
+  const pull = useRef(null);
+
+  // On phones the case study is a sheet: pull the handle down to put it away.
+  const onPullStart = (event) => {
+    pull.current = { y: event.clientY, lastY: event.clientY, lastT: event.timeStamp, speed: 0 };
+    event.currentTarget.setPointerCapture?.(event.pointerId);
+    modalRef.current.classList.add('is-pulled');
+  };
+  const onPull = (event) => {
+    const held = pull.current;
+    if (!held) return;
+    const elapsed = event.timeStamp - held.lastT;
+    if (elapsed > 0) held.speed = held.speed * 0.4 + ((event.clientY - held.lastY) / elapsed) * 0.6;
+    held.lastY = event.clientY;
+    held.lastT = event.timeStamp;
+    const dy = event.clientY - held.y;
+    modalRef.current.style.transform = `translateY(${dy > 0 ? dy : dy * 0.12}px)`;
+  };
+  const onPullEnd = (event) => {
+    const held = pull.current;
+    if (!held) return;
+    pull.current = null;
+    const sheet = modalRef.current;
+    sheet.classList.remove('is-pulled');
+    const dy = event.clientY - held.y;
+    const flicked = held.speed > 0.5 && event.timeStamp - held.lastT < 80;
+    if (event.type === 'pointercancel' || (dy < 130 && !flicked)) {
+      sheet.style.transform = '';
+      return;
+    }
+    if (!sheet.animate || prefersReducedMotion()) {
+      onClose({ instant: true });
+      return;
+    }
+    const timing = { duration: 220, easing: 'cubic-bezier(0.3, 0, 0.8, 0.6)', fill: 'forwards' };
+    sheet.parentElement.animate([{ opacity: 1 }, { opacity: 0 }], timing);
+    sheet.animate([{ transform: `translateY(${dy}px)` }, { transform: 'translateY(100%)' }], timing)
+      .finished.then(() => onClose({ instant: true }), () => {});
+  };
 
   useEffect(() => {
     const previousOverflow = document.body.style.overflow;
@@ -764,7 +943,17 @@ function ProjectModal({ project, onClose }) {
         aria-labelledby="project-modal-title"
         onMouseDown={(event) => event.stopPropagation()}
       >
-        <button ref={closeRef} className="modal-close" type="button" onClick={onClose} aria-label="Close project details">×</button>
+        <div
+          className="sheet-handle"
+          aria-hidden="true"
+          onPointerDown={onPullStart}
+          onPointerMove={onPull}
+          onPointerUp={onPullEnd}
+          onPointerCancel={onPullEnd}
+        />
+        <button ref={closeRef} className="modal-close" type="button" onClick={onClose} aria-label="Close project details">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" /></svg>
+        </button>
         <div className="modal-scroll">
           <header className="modal-header">
             <div className="modal-meta">
@@ -800,7 +989,7 @@ function ProjectModal({ project, onClose }) {
               type="button"
               onClick={() => copyLink(`${SITE_URL}/#project/${project.id}`)}
             >
-              {linkCopied ? 'Link copied' : 'Copy link'}
+              <RollLabel on={linkCopied} idle="Copy link" done="Link copied" />
             </button>
             <span className="visually-hidden" role="status">{linkCopied ? 'Link to this project copied' : ''}</span>
           </div>
@@ -810,44 +999,103 @@ function ProjectModal({ project, onClose }) {
   );
 }
 
+const figureOf = (root) => {
+  const figure = root?.querySelector('.project-illustration');
+  if (!figure) return null;
+  const box = figure.getBoundingClientRect();
+  const visible = box.bottom > 0 && box.top < window.innerHeight && box.right > 0 && box.left < window.innerWidth;
+  return visible ? figure : null;
+};
+const cardOf = (id) => document.querySelector(`.project-card[data-project="${id}"]`);
+
+// Carries a project's drawing between its card and the case study, where the
+// browser supports view transitions; elsewhere the update just happens.
+function morphFigure(findFrom, update, findTo) {
+  if (!document.startViewTransition || prefersReducedMotion()) {
+    update();
+    return;
+  }
+  const from = findFrom();
+  let to = null;
+  if (from) from.style.viewTransitionName = 'project-figure';
+  document.documentElement.classList.add('is-morphing');
+  const transition = document.startViewTransition(() => {
+    flushSync(update);
+    if (!from) return;
+    from.style.viewTransitionName = '';
+    to = findTo();
+    if (to) to.style.viewTransitionName = 'project-figure';
+  });
+  const done = () => {
+    if (to) to.style.viewTransitionName = '';
+    document.documentElement.classList.remove('is-morphing');
+  };
+  transition.ready.catch(() => {});
+  transition.finished.then(done, done);
+}
+
 function Projects() {
   const [selectedProject, setSelectedProject] = useState(null);
+  const selectedId = useRef(null);
+  const thumbRef = useRef(null);
+  const [nearest, setNearest] = useState(0);
+  selectedId.current = selectedProject?.id ?? null;
 
-  // Projects can be opened from a shareable link such as /#project/mak-8.
+  // Projects can be opened from a shareable link such as /#project/mak8u.
   useEffect(() => {
     const openFromHash = () => {
       const project = projectFromHash();
-      if (!project) return;
-      setSelectedProject(project);
-      document.getElementById('projects')?.scrollIntoView?.({ block: 'start' });
+      if (project) setSelectedProject(project);
+      return project;
     };
-    openFromHash();
+    if (openFromHash()) document.getElementById('projects')?.scrollIntoView?.({ block: 'start' });
     window.addEventListener('hashchange', openFromHash);
     return () => window.removeEventListener('hashchange', openFromHash);
   }, []);
 
   const openProject = (project) => {
-    setSelectedProject(project);
+    morphFigure(
+      () => figureOf(cardOf(project.id)),
+      () => setSelectedProject(project),
+      () => figureOf(document.querySelector('.project-modal')),
+    );
     window.history.replaceState(null, '', `#project/${project.id}`);
   };
 
-  const closeProject = useCallback(() => {
-    setSelectedProject(null);
+  const closeProject = useCallback((options) => {
+    const id = selectedId.current;
+    const close = () => setSelectedProject(null);
+    if (options?.instant === true) close();
+    else morphFigure(() => figureOf(document.querySelector('.project-modal')), close, () => figureOf(cardOf(id)));
     if (PROJECT_HASH.test(window.location.hash)) {
       window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}`);
     }
   }, []);
 
+  // On narrow screens the grid is a row you swipe; the rule below it follows.
+  const onSwipe = (event) => {
+    const { scrollLeft, scrollWidth, clientWidth } = event.currentTarget;
+    const range = scrollWidth - clientWidth;
+    const progress = range > 0 ? Math.min(Math.max(scrollLeft / range, 0), 1) : 0;
+    if (thumbRef.current) thumbRef.current.style.transform = `translateX(${progress * (PROJECTS.length - 1) * 100}%)`;
+    setNearest(Math.round(progress * (PROJECTS.length - 1)));
+  };
+
   return (
     <section id="projects" className="content-section">
       <SectionHeading
         title="Projects"
-        intro="Seven current projects, newest first, with the figures I measured and how each one was built."
+        intro={(
+          <>
+            Seven current projects, newest first, with the figures I measured and how each one was built.
+            <span className="pointer-only"> Hold the pointer over a drawing to slow it down.</span>
+          </>
+        )}
       />
 
-      <div className="project-grid">
+      <div className="project-grid" onScroll={onSwipe}>
         {PROJECTS.map((project) => (
-          <button className="project-card" type="button" key={project.id} onClick={() => openProject(project)}>
+          <button className="project-card" type="button" data-project={project.id} key={project.id} onClick={() => openProject(project)}>
             <div className="project-card-top">
               <time>{project.period}</time>
             </div>
@@ -865,6 +1113,10 @@ function Projects() {
           </button>
         ))}
       </div>
+      <div className="project-scrub" aria-hidden="true">
+        <span className="scrub-track"><span ref={thumbRef} style={{ width: `${100 / PROJECTS.length}%` }} /></span>
+        <span className="scrub-count">{`${nearest + 1} of ${PROJECTS.length}`}</span>
+      </div>
 
       {selectedProject && (
         <ProjectModal
@@ -876,22 +1128,64 @@ function Projects() {
   );
 }
 
+// A skill counts as used in a project when it is in that project's stack, allowing
+// for a more specific name there ("ESP32" and "ESP32-S3", "AMD Vivado" and "Vivado").
+const projectsUsing = (skill) => {
+  const name = skill.toLowerCase();
+  return PROJECTS.filter((project) => project.stack.some((entry) => {
+    const item = entry.toLowerCase();
+    return item === name || item.startsWith(`${name}-`) || item.startsWith(`${name} `) || name.endsWith(` ${item}`);
+  }));
+};
+
+const LINKED_SKILLS = SKILL_GROUPS.map((group) => ({
+  ...group,
+  items: group.items.map((name) => ({ name, projects: projectsUsing(name) })),
+}));
+
+const usedIn = (projects) => {
+  const titles = projects.map((project) => project.title);
+  return titles.length > 2 ? `${titles.slice(0, 2).join(', ')} and ${titles.length - 2} more` : titles.join(' and ');
+};
+
+function SkillGroup({ group }) {
+  const [shown, setShown] = useState(null);
+
+  return (
+    <article className="skill-card" onPointerLeave={() => setShown(null)}>
+      <h3>{group.title}</h3>
+      <div className={`skill-list${shown ? ' has-shown' : ''}`}>
+        {group.items.map((item) => (item.projects.length ? (
+          <button
+            key={item.name}
+            type="button"
+            className={shown === item ? 'is-shown' : ''}
+            aria-label={`${item.name}, used in ${item.projects.map((project) => project.title).join(', ')}. Open ${item.projects[0].title}`}
+            onPointerEnter={() => setShown(item)}
+            onFocus={() => setShown(item)}
+            onBlur={() => setShown(null)}
+            onClick={() => { window.location.hash = `project/${item.projects[0].id}`; }}
+          >
+            {item.name}
+          </button>
+        ) : <span key={item.name}>{item.name}</span>))}
+      </div>
+      <p className="skill-used" aria-hidden="true">
+        {shown && `Used in ${usedIn(shown.projects)}`}
+      </p>
+    </article>
+  );
+}
+
 function Skills() {
   return (
     <section id="skills" className="content-section">
       <SectionHeading
         title="Technical skills"
-        intro="Architecture, RTL, verification, implementation, embedded software, interfaces, and lab instrumentation."
+        intro="The underlined ones open a project that uses them."
       />
       <div className="skills-grid">
-        {SKILL_GROUPS.map((group) => (
-          <article className="skill-card" key={group.title}>
-            <h3>{group.title}</h3>
-            <div className="skill-list">
-              {group.items.map((item) => <span key={item}>{item}</span>)}
-            </div>
-          </article>
-        ))}
+        {LINKED_SKILLS.map((group) => <SkillGroup key={group.title} group={group} />)}
       </div>
     </section>
   );
@@ -925,6 +1219,13 @@ function Education() {
   );
 }
 
+// Marks the part of a title that matches the filter.
+function Matched({ text, query }) {
+  const at = query ? text.toLowerCase().indexOf(query) : -1;
+  if (at < 0) return text;
+  return <>{text.slice(0, at)}<mark>{text.slice(at, at + query.length)}</mark>{text.slice(at + query.length)}</>;
+}
+
 function Research() {
   const [certificateQuery, setCertificateQuery] = useState('');
   const [showAllCertificates, setShowAllCertificates] = useState(false);
@@ -935,6 +1236,7 @@ function Research() {
   const visibleCertificates = normalizedQuery || showAllCertificates
     ? filteredCertificates
     : filteredCertificates.slice(0, 5);
+  const rowsRef = useReflow(visibleCertificates.map((certificate) => certificate.title).join('|'));
 
   return (
     <section id="research" className="content-section">
@@ -976,19 +1278,21 @@ function Research() {
             />
           </label>
         </div>
+        <div ref={rowsRef} className="certificate-rows">
         {visibleCertificates.map((certificate) => (
-          <div className="certificate" key={certificate.title}>
+          <div className="certificate" data-row={certificate.title} key={certificate.title}>
             <div className="certificate-title">
-              <span>{certificate.title}</span>
+              <span><Matched text={certificate.title} query={normalizedQuery} /></span>
               {certificate.credential && <small>Credential ID {certificate.credential}</small>}
             </div>
-            <span>{certificate.issuer}</span>
-            <time>{certificate.date}</time>
+            <span className="certificate-issuer"><Matched text={certificate.issuer} query={normalizedQuery} /></span>
+            <time><Matched text={certificate.date} query={normalizedQuery} /></time>
           </div>
         ))}
         {!visibleCertificates.length && <p className="certificate-empty">No certifications match this filter.</p>}
+        </div>
         {!normalizedQuery && CERTIFICATIONS.length > 5 && (
-          <button className="certificate-disclosure" type="button" onClick={() => setShowAllCertificates((value) => !value)}>
+          <button className="text-button certificate-disclosure" type="button" onClick={() => setShowAllCertificates((value) => !value)}>
             {showAllCertificates ? 'Show fewer' : `Show all ${CERTIFICATIONS.length}`}
           </button>
         )}
@@ -997,7 +1301,20 @@ function Research() {
   );
 }
 
+// The time where I am, so nobody has to work out the offset before calling.
+function LocalTime() {
+  const [now, setNow] = useState(() => new Date());
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(new Date()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  return <time className="local-time">{now.toLocaleTimeString('en-GB', { timeZone: 'Asia/Kolkata' })} IST</time>;
+}
+
 function Contact() {
+  const { ref: linksRef, handlers } = useGlide('a');
   const [emailCopied, copyEmail] = useCopy();
 
   return (
@@ -1007,11 +1324,12 @@ function Contact() {
           <h2>Let’s build something<br /><span className="contact-accent">that has to work.</span></h2>
           <p>I’m open to conversations about engineering, systems, operations and research work.</p>
           <button className="copy-pill" type="button" onClick={() => copyEmail(PERSONAL.email)}>
-            {emailCopied ? 'Email copied' : 'Copy email address'}
+            <RollLabel on={emailCopied} idle="Copy email address" done="Email copied" />
           </button>
           <span className="visually-hidden" role="status">{emailCopied ? 'Email address copied' : ''}</span>
         </div>
-        <div className="contact-links">
+        <div ref={linksRef} className="contact-links" {...handlers}>
+          <div className="glide" aria-hidden="true" />
           <a href={`mailto:${PERSONAL.email}`}><span>Email</span><strong>{PERSONAL.email}</strong></a>
           <a href={`https://${PERSONAL.linkedin}`} target="_blank" rel="noreferrer"><span>LinkedIn</span><strong>/in/veera-manikanta-gonugondla-349bb729a</strong></a>
           <a href={`https://${PERSONAL.github}`} target="_blank" rel="noreferrer"><span>GitHub</span><strong>@Manikanta25055</strong></a>
@@ -1020,7 +1338,7 @@ function Contact() {
       </div>
       <footer>
         <span>© {new Date().getFullYear()} {PERSONAL.name}</span>
-        <span>{PERSONAL.location}</span>
+        <span>{PERSONAL.location}, <LocalTime /></span>
       </footer>
     </section>
   );

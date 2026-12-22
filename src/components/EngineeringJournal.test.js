@@ -159,6 +159,45 @@ describe('EngineeringJournal interface enhancements', () => {
     expect(window.location.hash).toBe('');
   });
 
+  test('throws the top role card when dragged far enough, and keeps it otherwise', () => {
+    const deck = container.querySelector('.role-deck');
+    const goldman = container.querySelector('.deck-card-goldman');
+    const pointer = (type, clientX, timeStamp) => {
+      const event = new MouseEvent(type, { bubbles: true, clientX, clientY: 20 });
+      Object.defineProperty(event, 'pointerId', { value: 1 });
+      Object.defineProperty(event, 'timeStamp', { value: timeStamp });
+      act(() => { deck.dispatchEvent(event); });
+    };
+    const dragBy = (distance) => {
+      pointer('pointerdown', 100, 1000);
+      pointer('pointermove', 100 + distance, 1400);
+      pointer('pointerup', 100 + distance, 1600);
+      act(() => { deck.click(); }); // the click a browser sends after a drag
+    };
+
+    dragBy(40);
+    expect(goldman.classList.contains('is-top')).toBe(true);
+    dragBy(160);
+    expect(goldman.classList.contains('is-under')).toBe(true);
+  });
+
+  test('links skills to the projects that use them, and only those', () => {
+    const linked = Array.from(container.querySelectorAll('.skill-list button')).map((button) => button.textContent);
+
+    expect(linked).toEqual(expect.arrayContaining(['SystemVerilog', 'AMD Vivado', 'ESP32', 'Python']));
+    expect(linked).not.toContain('Verilog');
+    expect(linked).not.toContain('LabVIEW');
+  });
+
+  test('expands an experience entry on phones', () => {
+    const more = container.querySelector('.experience-more');
+
+    expect(more.getAttribute('aria-expanded')).toBe('false');
+    act(() => more.click());
+    expect(more.getAttribute('aria-expanded')).toBe('true');
+    expect(container.querySelector('.experience-body ul').classList.contains('is-open')).toBe(true);
+  });
+
   test('opens the command palette with Ctrl+K and filters to a project', () => {
     act(() => {
       window.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true }));
